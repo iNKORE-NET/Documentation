@@ -17,7 +17,7 @@ A **HyperlinkButton** looks like hyperlink text, but works like a button. You ca
 Handle the **Click** event **(Recommended)**. This works just like the **Click** event of a standard **Button**, and can be used to navigate within your app.
 
 ```xml
-<ui:HyperlinkButton Content="iNKORE's offical site" RaiseHyperlinkClicks="False" Click="HyperlinkButton_Click"/>
+<ui:HyperlinkButton Content="iNKORE's official site" RaiseHyperlinkClicks="False" Click="HyperlinkButton_Click"/>
 ```
 
 ```csharp
@@ -43,7 +43,7 @@ Pay attention to **RaiseHyperlinkClicks** property! It will be introduced in the
 Set the **NavigateUri** property. When a user clicks it, it will automatically open the URI in the default browser.
 
 ```xml
-<ui:HyperlinkButton Content="iNKORE's offical site" NavigateUri="https://inkore.net/"/>
+<ui:HyperlinkButton Content="iNKORE's official site" NavigateUri="https://inkore.net/"/>
 ```
 
 ## Remarks
@@ -71,7 +71,7 @@ When **RaiseHyperlinkClicks** is set to `false`, NavigateUri will be ignored and
 - Only use hyperlinks for navigation; don't use them for other actions.
 - Use the Body style from the type ramp for text-based hyperlinks. Read about fonts and the Windows type ramp.
 - Keep discrete hyperlinks far enough apart so that the user can differentiate between them and has an easy time selecting each one.
-Add tooltips to hyperlinks that indicate to where the user will be directed. If the user will be directed to an external site, include the top-level domain name inside the tooltip, and style the text with a secondary font color.
+- Add tooltips to hyperlinks that indicate to where the user will be directed. If the user will be directed to an external site, include the top-level domain name inside the tooltip, and style the text with a secondary font color.
 
 :::
 

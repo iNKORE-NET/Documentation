@@ -188,7 +188,7 @@ Page1 Page_1 = new Page1();
 
 private void Button_NavigateToPage1_Click(object sender, RoutedEventArgs e)
 {
-    Frame_Main.Navigate(Page1);
+    Frame_Main.Navigate(Page_1);
 }
 ```
 
@@ -382,16 +382,16 @@ A Frame automatically uses NavigationThemeTransition to animate navigation betwe
 
 #### Drill
 
-Use drill when users navigate deeper into an app, such as displaying more information after selecting an item.
+Use Drill when users navigate deeper into an app, such as displaying more information after selecting an item.
 
 The desired feeling is that the user has gone deeper into the app.
 
 ![Drill](drill.gif)
 
-The drill animation is represented by the DrillInNavigationTransitionInfo class.
+The Drill animation is represented by the DrillInNavigationTransitionInfo class.
 
 ```csharp
-// Play the drill in animation
+// Play the Drill-in animation
 myFrame.Navigate(Page_2, null, new DrillInNavigationTransitionInfo());
 ```
 
@@ -425,6 +425,12 @@ Suppressing the animation is useful when implicit show/hide animations is used.
 
 ## See also
 
+### Related articles
+
+- [Components / NavigationView](./navigation-view)
+
+- [Components / TabControl](./tab-control)
+
 ### Microsoft Learn
 
 - [Navigation Overview - WPF](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/app-development/navigation-overview)
@@ -436,9 +442,3 @@ Suppressing the animation is useful when implicit show/hide animations is used.
 - [Frame Class (WPF)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.frame)
 
 - [Frame Class (WinRT)](https://learn.microsoft.com/en-us/uwp/api/windows.ui.xaml.controls.frame)
-
-## Related controls
-
-- [NavigationView](./navigation-view)
-
-- [TabControl](./tab-control)

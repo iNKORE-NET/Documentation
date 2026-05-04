@@ -1,0 +1,136 @@
+---
+description: "用户可以选中或清除的控件。"
+---
+
+# CheckBox
+
+您可以在应用程序的用户界面 (UI) 中使用 CheckBox 来表示用户可以选中或清除的选项。您可以使用单个 CheckBox，也可以将两个或多个 CheckBox 分组使用。
+
+- **类**: [System.Windows.Controls](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls)[.CheckBox](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls.checkbox)
+
+## 示例
+
+以下示例创建一个 CheckBox，并处理 Checked、Unchecked 和 Indeterminate 事件。
+
+```xml
+<Grid VerticalAlignment="Center">
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <TextBlock Text="CheckBox Demonstration" Margin="0,0,10,20"
+            FontSize="18" FontWeight="Bold"
+            Grid.Row="0" HorizontalAlignment="Center"/>
+
+    <CheckBox x:Name="cb1" Grid.Row="1" Margin="5,0,0,0" 
+        Content="Three-state CheckBox" IsThreeState="True"
+        Checked="HandleCheck" Unchecked="HandleUnchecked" 
+        Indeterminate="HandleThirdState" HorizontalAlignment="Center" />
+                            
+    <TextBlock x:Name="text1" Grid.Row="2" Margin="0,10,0,0" TextAlignment="Center" Opacity="0.6" />
+</Grid>
+```
+
+```csharp
+private void HandleCheck(object sender, RoutedEventArgs e)
+{
+    text1.Text = "The CheckBox is checked.";
+}
+
+private void HandleUnchecked(object sender, RoutedEventArgs e)
+{
+    text1.Text = "The CheckBox is unchecked.";
+}
+
+private void HandleThirdState(object sender, RoutedEventArgs e)
+{
+    text1.Text = "The CheckBox is in the indeterminate state.";
+}
+```
+
+Unchecked:
+
+![](checkbox-unchecked.png)
+
+Checked:
+
+![](checkbox-checked.png)
+
+Indeterminate:
+
+![](checkbox-indeterminate.png)
+
+## 备注
+
+CheckBox 控件继承自 [ToggleButton](%BASE_NAME%/components/basic-input/toggle-button)，并且可以具有三种状态：已选中 (selected) 、未选中 (cleared) 和不确定。
+
+CheckBox 是一个 ContentControl，这意味着它可以包含任意类型的单个对象 (例如字符串、图像或面板) 。有关详细信息，请参阅 [ContentControl](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls.contentcontrol) 类。
+
+### 这是正确的控件吗？
+
+对于二元的“是/否”选择，请使用单个 CheckBox，例如“记住我？”登录场景或服务条款同意场景。
+
+![用于单个选择的CheckBox](single-check-box.png)
+
+对于二元选择，CheckBox 与 [ToggleSwitch](%BASE_NAME%/components/basic-input/toggle-switch) 的主要区别在于，CheckBox 用于状态，ToggleSwitch 用于操作。您可以延迟提交 CheckBox 交互 (例如作为表单提交的一部分) ，而 ToggleSwitch 交互应立即提交。另外，只有 CheckBox 支持多选。
+
+对于用户从一组非互斥选项中选择一个或多个项目的多选场景，请使用**多个 CheckBox**。
+
+当用户可以选择任意组合的选项时，请创建一组 CheckBox。
+
+![使用 CheckBox 选择多个选项](multiple-options.png)
+
+当选项可以分组时，您可以使用 Indeterminate 状态的 CheckBox 来表示整个组。当用户选择了组中的部分子项但不是全部子项时，请使用 CheckBox 的Indeterminate 状态。
+
+![用于显示混合选择的 CheckBox](tree-check-boxes.png)
+
+CheckBox 和 RadioButton 都允许用户从一组选项中进行选择。CheckBox 允许用户选择多个选项的组合；而 RadioButton 允许用户在互斥选项中做出单一选择。当有多个选项但只能选择其中一个时，请改用 [RadioButton](%BASE_NAME%/components/basic-input/radio-button)。
+
+:::tip
+
+如果列表中有多个选项，您可以使用 CheckBox 而不是开/关 ToggleSwitch 来节省空间。如果只有一个选项，请避免使用 CheckBox，而应使用开/关 ToggleSwitch。
+
+:::
+
+### 样式
+
+CheckBox 控件有一个内置样式：
+
+- **DefaultCheckBoxStyle**：CheckBox 的默认样式，可以通过 `ui:ThemeKeys.DefaultCheckBoxStyleKey` 访问。
+
+### 紧凑尺寸
+
+如果您在紧凑布局中使用 CheckBox，可能会发现即使 CheckBox 没有内容，它也会占用一定空间。这是因为默认样式中设置了 **MinWidth** 属性。
+
+![](still-taking-space.png)
+
+要解决此问题，只需将 **MinWidth** 属性设置为 `0`，如下所示：
+
+```xml
+<CheckBox Content="?" MinWidth="0"/>
+```
+
+![](when-minwidth-is-zero.png)
+
+## 另请参阅
+
+### 相关文章
+
+- [组件 / ToggleButton](%BASE_NAME%/components/basic-input/toggle-button)
+
+- [组件 / ToggleSwitch](%BASE_NAME%/components/basic-input/toggle-switch)
+
+- [组件 / RadioButton](%BASE_NAME%/components/basic-input/radio-button)
+
+### Microsoft Learn
+
+- [CheckBox Class (WPF)](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls.checkbox)
+
+- [CheckBox Class (WinRT)](https://learn.microsoft.com/zh-cn/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.checkbox)
+
+- [CheckBox - WPF](https://learn.microsoft.com/zh-cn/dotnet/desktop/wpf/controls/checkbox)
+
+- [CheckBox - Windows apps](https://learn.microsoft.com/zh-cn/windows/apps/design/controls/checkbox)
+

@@ -1,0 +1,280 @@
+---
+description: "通过可折叠导航菜单为应用程序的顶级区域提供常见的垂直布局。"
+---
+
+# NavigationView
+
+NavigationView 控件通过可折叠导航菜单为应用程序的顶级区域提供常见的垂直布局。它可以适应各种屏幕尺寸，并支持顶部和左侧两种导航样式。
+
+- **类**: [iNKORE.UI.WPF.Modern.Controls](..)[.NavigationView](.)
+
+- **继承**: [Object](https://learn.microsoft.com/zh-cn/dotnet/api/system.object) → (...) → [Control](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls.control) → [ContentControl](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls.contentcontrol) → [NavigationView](https://learn.microsoft.com/zh-cn/windows/apps/design/controls/navigationview)
+
+## 示例
+
+此示例演示如何创建一个简单的 NavigationView。
+
+```xml
+<ui:NavigationView IsPaneOpen="False">
+    <ui:NavigationView.MenuItems>
+        <ui:NavigationViewItem Content="Home">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Home}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+        
+        <ui:NavigationViewItem Content="Apps">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.OEM}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+
+        <ui:NavigationViewItem Content="Games">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Game}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+
+    </ui:NavigationView.MenuItems>
+
+    <Border>
+        <TextBlock Text="Content Area" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+
+</ui:NavigationView>
+```
+
+![一个基础的 NavigationView](basic-view.png)
+
+:::warning
+
+如果您使用的是 LeftCompact 布局，我们建议您在 XAML 代码中将 **IsPaneOpen** 属性设置为 `false`。这样可以防止 NavigationViewItem 在启动时显示意外的标题。
+
+![LeftCompact 模式下意外的标题](unexpected-title.png)
+
+:::
+
+### 添加 FooterMenuItems
+
+您可以使用 **ui:NavigationView.FooterMenuItems** 属性来向 NavigationView 的页脚 (底部部分) 添加项目。
+
+```xml
+<ui:NavigationView IsPaneOpen="False">
+    <ui:NavigationView.MenuItems>
+        <ui:NavigationViewItem Content="Home">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Home}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+        
+        <ui:NavigationViewItem Content="Apps">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.OEM}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+
+        <ui:NavigationViewItem Content="Games">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Game}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+    </ui:NavigationView.MenuItems>
+
+    <ui:NavigationView.FooterMenuItems>
+        
+        <ui:NavigationViewItem Content="Settings">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Settings}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="About">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Info}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+
+    </ui:NavigationView.FooterMenuItems>
+
+    <Border>
+        <TextBlock Text="Content Area" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+
+</ui:NavigationView>
+```
+
+![](footer-items.png)
+
+### 清除背景
+
+根据 Fluent Design 指南，NavigationView 控件在内容区域中带有如下背景层：
+
+![](comes-with-layer-fill.jpg)
+
+在某些情况下，您可能希望背景是透明的，不带任何颜色和填充。您可以向 **FrameworkElement.Resources** 添加一些资源：
+
+```xml
+<SolidColorBrush x:Key="{x:Static ui:ThemeKeys.NavigationViewContentBackgroundKey}" Color="Transparent"/>
+<SolidColorBrush x:Key="{x:Static ui:ThemeKeys.ExpanderHeaderBorderBrushKey}" Color="Transparent"/>
+<Thickness x:Key="NavigationViewContentGridBorderThickness">0,0,0,0</Thickness>
+```
+
+完整代码应如下所示：
+
+```xml
+<ui:NavigationView IsPaneOpen="False">
+    <FrameworkElement.Resources>
+        <SolidColorBrush x:Key="{x:Static ui:ThemeKeys.NavigationViewContentBackgroundKey}" Color="Transparent"/>
+        <SolidColorBrush x:Key="{x:Static ui:ThemeKeys.ExpanderHeaderBorderBrushKey}" Color="Transparent"/>
+        <Thickness x:Key="NavigationViewContentGridBorderThickness">0,0,0,0</Thickness>
+    </FrameworkElement.Resources>
+
+    <ui:NavigationView.MenuItems>
+        <ui:NavigationViewItem Content="Home">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Home}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+
+        <ui:NavigationViewItem Content="Apps">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.OEM}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+
+        <ui:NavigationViewItem Content="Games">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Game}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+
+    </ui:NavigationView.MenuItems>
+
+    <ui:NavigationView.FooterMenuItems>
+
+        <ui:NavigationViewItem Content="Settings">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Settings}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="About">
+            <ui:NavigationViewItem.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Info}"/>
+            </ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+
+    </ui:NavigationView.FooterMenuItems>
+
+    <Border>
+        <TextBlock Text="Content Area" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+</ui:NavigationView>
+```
+
+然后您应该会看到内容区域不再有填充：
+
+![](clear-background.jpg)
+
+上面的代码使用了资源重写功能。有关更多信息，您可以查看 [重写 / 重写资源](%BASE_NAME%/features/overrides/override-resources)。
+
+### 在页面之间导航
+
+NavigationView 通常帮助用户在不同页面之间切换。为实现这一点，需要使用一些后台代码和一个 Frame。
+
+有关更多信息，您可以查看 [示例项目 NavigationViewExample](https://github.com/iNKORE-NET/UI.WPF.Modern/tree/main/samples/NavigationViewExample)。
+
+## 备注
+
+### 这是正确的控件吗？
+
+NavigationView 是一种自适应导航控件，适用于：
+
+- 在整个应用程序中提供一致的导航体验。
+- 在较小窗口中节省屏幕空间。
+- 组织对多个导航类别的访问。
+
+### IsFooterSeparatorVisible
+
+当同时拥有 MenuItems 和 FooterMenus 且高度不足以容纳所有项目时，会出现滚动条来显示它们，并且您可能还会看到 MenuItems 和 FooterMenuItems 之间的分隔线。
+
+您可以使用 **IsFooterSeparatorVisible** 属性来控制此分隔线是否可见。您可以选择三个值：
+
+- `true`：无论高度如何，分隔线始终可见。
+
+- `false`：无论高度如何，分隔线始终不可见。
+
+- `null`：只有在空间不足以显示所有项目时，分隔线才可见。
+
+默认值为 `null`。
+
+### 显示模式
+
+您可以使用 PaneDisplayMode 属性为 NavigationView 配置不同的导航样式或显示模式。
+
+#### Top
+
+面板位于顶部。
+`PaneDisplayMode="Top"`
+
+![顶部导航示例](ms-displaymode-top.png)
+
+以下情况推荐顶部导航：
+
+- 您有 5 个或更少同等重要的顶级导航类别，并且下拉溢出菜单中的任何额外顶级导航类别都被视为不那么重要。
+- 您需要在屏幕上显示所有导航选项。
+- 您希望为应用内容留出更多空间。
+- 图标无法清晰描述应用的导航类别。
+
+#### Left
+
+面板展开并位于左侧。
+`PaneDisplayMode="Left"`
+
+![展开的左侧导航面板示例](ms-displaymode-left.png)
+
+以下情况推荐左侧导航：
+
+- 您有 5 到 10 个同等重要的顶级导航类别。
+- 您希望导航类别非常醒目，而其他应用内容的空间更少。
+
+#### LeftCompact
+
+面板在打开之前只显示图标，并位于内容左侧。打开后，面板会覆盖内容。
+`PaneDisplayMode="LeftCompact"`
+
+![紧凑左侧导航面板示例](ms-displaymode-leftcompact.png)
+
+#### LeftMinimal
+
+在打开面板之前，只显示菜单按钮。打开后，面板会覆盖内容左侧。
+`PaneDisplayMode="LeftMinimal"`
+
+![最小左侧导航面板示例](ms-displaymode-leftminimal.png)
+
+#### Auto
+
+默认情况下，PaneDisplayMode 设置为 Auto。在 Auto 模式下，当窗口变窄时，NavigationView 会从 LeftMinimal 适配到 LeftCompact，再随着窗口变宽切换到 Left。有关更多信息，请参阅自适应行为部分。
+
+![NavigationView 默认自适应行为](ms-displaymode-auto.png)
+
+### 详细信息与指南
+
+[此页面](https://learn.microsoft.com/zh-cn/windows/apps/design/controls/navigationview)提供了更详细且有用的信息。如果您想更好地使用 NavigationView，强烈建议阅读它。
+
+## 另请参阅
+
+### 相关文章
+
+- [组件 / Frame](./frame)
+
+- [组件 / FontIcon](../media/font-icon)
+
+- [组件 / TabControl](./tab-control)
+
+
+### Microsoft Learn
+
+- [NavigationView - Windows apps](https://learn.microsoft.com/zh-cn/windows/apps/design/controls/navigationview)
+
+- [NavigationView Class (WinRT)](https://learn.microsoft.com/zh-cn/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.navigationview)
+
+- [Navigation basics - Windows apps](https://learn.microsoft.com/zh-cn/windows/apps/design/basics/navigation-basics)

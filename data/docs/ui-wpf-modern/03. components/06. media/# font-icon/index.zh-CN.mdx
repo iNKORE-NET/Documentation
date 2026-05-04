@@ -1,0 +1,196 @@
+---
+description: "表示一个使用指定字体字形的图标。"
+---
+
+# FontIcon
+
+FontIcon 是一个用于显示指定字体中图标字形的控件。它是 ImageIcon 的轻量替代方案，适用于多种场景下的图标显示。当您的应用需要展示大量图标时，FontIcon 是非常合适的选择。
+
+- **类**: [iNKORE.UI.WPF.Modern.Controls](..)[.FontIcon](.)
+
+- **继承**: [Object](https://learn.microsoft.com/zh-cn/dotnet/api/system.object) → (...) → [FrameworkElement](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.frameworkelement) → [IconElement](.) → [FontIcon](.)
+
+## 示例
+
+### 使用图标集中的图标
+
+如果存在可用图标集，您可以使用 Icon 属性将图标数据传给组件：
+
+```xml
+<ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Home}"/>
+```
+
+![Home icon from Segoe Fluent Icons](home-from-segoe-fluent.png)
+
+在 `iNKORE.UI.WPF.Modern.Common.IconKeys` 命名空间下，提供了几个由 Microsoft 制作且符合 Fluent Design 规范的图标集：
+
+- `SegoeFluentIcons`：来自 Microsoft 的 [Segoe Fluent Icons Family](https://learn.microsoft.com/zh-cn/windows/apps/design/style/segoe-fluent-icons-font)；
+
+- `FluentSystemIcons`：来自 Microsoft 的 [Fluent System Icons Family](https://github.com/microsoft/fluentui-system-icons)。
+
+您也可以通过创建静态 `iNKORE.UI.WPF.Modern.Common.IconKeys.FontIconData` 实例来构建自己的图标集，并通过 **x:Static** 传入 XAML。更多细节请 [点击这里](COMING_SOON)。
+
+:::danger IMPORTANT
+
+**Segoe Fluent Icons** 属于 Microsoft 的 Segoe UI 字体家族。这些图标主要用于 Microsoft 产品与服务。虽然可以用于个人项目，但商业用途可能需要遵守 Microsoft 的许可条款，因为它们是 Microsoft 拥有的专有资源。
+
+
+**Fluent System Icons** 是 Microsoft 作为 Fluent Design System 一部分推出的开源图标。这些图标基于 MIT 许可证发布，可在个人和商业场景中自由使用。您可以在项目中使用、修改并分发这些图标，但需保留原始许可证和版权声明。
+
+我们强烈建议您将 **Fluent System Icons** 作为首选。
+
+:::
+
+以下是几个使用 Fluent System Icons 的示例：
+
+```xml
+<ui:SimpleStackPanel Spacing="2" Orientation="Horizontal">
+    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Accessibility_16_Regular}"/>
+    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Accessibility_20_Regular}" FontSize="20"/>
+    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Accessibility_24_Regular}" FontSize="24"/>
+    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Accessibility_32_Regular}" FontSize="32"/>
+    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Accessibility_48_Regular}" FontSize="48"/>
+</ui:SimpleStackPanel>
+<ui:SimpleStackPanel Spacing="2" Orientation="Horizontal">
+    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Accessibility_16_Filled}"/>
+    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Accessibility_20_Filled}" FontSize="20"/>
+    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Accessibility_24_Filled}" FontSize="24"/>
+    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Accessibility_32_Filled}" FontSize="32"/>
+    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Accessibility_48_Filled}" FontSize="48"/>
+</ui:SimpleStackPanel>
+```
+
+![Different sizes of Fluent System Icons](different-sizes-of-fluent-system.png)
+
+对于带有指定尺寸的图标集 (例如 Fluent System Icons) ，您还需要在组件中通过 **FontSize** 属性指定匹配尺寸。
+
+:::info
+
+**FontSize** 属性的默认值是 `16`。如果图标集本身就是为 16px 设计 (例如 Segoe Fluent Icons) ，通常不需要额外指定 **FontSize**。
+
+某些图标集会打包多个尺寸的图标 (例如 Fluent System Icons) ，这时正确设置 FontSize 非常重要。
+
+如果元素的 FontSize 与图标设计尺寸不匹配，像素级对齐效果可能会丢失，图标看起来也可能不自然。
+
+:::
+
+### 不使用图标集
+
+当图标集不适用时，您可以通过 **Glyph** 属性传入 `string` 来设置图标。不过通常还需要指定 **FontFamily** 属性，其默认值是 `Segoe Fluent Icons`。
+
+例如，以下代码：
+
+```xml
+<ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Accessibility_16_Regular}"/>
+```
+
+等价于：
+
+```xml
+<ui:FontIcon Glyph="&#xF102;" FontFamily="Fluent System Icons"/>
+```
+
+:::warning
+
+我们强烈不建议这样做，因为这会提高代码耦合度和复杂度，后期维护成本也更高。
+
+建议优先使用现成的、符合 Fluent Design 的图标库 (见上文) ，或将您自己的图标库封装为 FontIconData ([教程在此](COMING_SOON)) 。不要把 Glyph 属性作为常规方案。
+
+:::
+
+### 分层与镜像
+
+某些图标 (例如 Segoe Fluent Icons) 具有相同固定宽度、统一高度和一致的左侧起点，因此可以通过将字形直接叠加来实现分层和着色效果。下例展示了在零宽红色爱心上绘制黑色轮廓。
+
+```xml
+<Grid>
+    <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.HeartFill}" Foreground="#C72335" />
+    <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Heart}" />
+</Grid>
+```
+
+![A layered heart icon](layered-heart-icon.png)
+
+### 搭配文本元素使用
+
+当您将 FontIcon 与 TextBlock 一起使用时，可能会写出如下代码：
+
+```xml
+<ui:SimpleStackPanel Spacing="4" Orientation="Horizontal">
+    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Home_16_Regular}" VerticalAlignment="Center"/>
+    <TextBlock Text="Back to home" VerticalAlignment="Center"/>
+</ui:SimpleStackPanel>
+```
+
+不过还有更好的方式。使用 **IconAndText** 组件可以简化代码并提升可读性：
+
+```xml
+<ui:IconAndText Icon="{x:Static ui:FluentSystemIcons.Home_16_Regular}" Content="Back to home"/>
+```
+
+![The IconAndText component](icon-and-text-component.png)
+
+关于 IconAndText 组件的更多信息，请 [点击这里](./icon-and-text)。
+
+## 备注
+
+### 图标可用性
+
+#### 第三方图标集
+
+如果您使用自建图标集，请确保指定字体族中包含所有需要的图标。如果许可允许，最佳做法是将字体文件作为资源直接放入项目，并把 FontFamily 设置为对应字体文件路径。
+
+如果您使用第三方图标集，请确认其许可证允许在您的项目中使用。
+
+#### 预置图标集
+
+如果您使用上文提到的 Microsoft 预置图标集，请注意图标可用性。
+
+- 对于 **Segoe Fluent Icons**，FontIcon 会使用系统中的字体。换言之，它们通常仅能在 Windows 11 或更高版本中正确渲染。在 Windows 10 上会回退到 **Segoe MDL Assets 2** (旧设计) ，在 Windows 7 上则不会渲染这些图标。另外，某些图标在 Segoe MDL Assets 2 中可能缺失，只有用户机器安装了 Segoe Fluent Icons 字体后才可用。
+
+    :::info 为什么不内置 Segoe Icons？
+
+    按照 Microsoft 的要求，这个字体不允许在 Windows 10 与 Windows 11 之外分发，因此我们不建议冒险使用。
+
+    强烈建议使用开放且免费的 **Fluent System Icons**。它不仅支持多尺寸，还同时提供 regular 与 filled 两种变体。
+
+    如果您确实要使用 Segoe Fluent Icons 并希望应用兼容 Windows 7，最佳做法是先检测用户设备是否安装了 Segoe Fluent Icons。若未安装，可引导用户从 Microsoft 下载字体 (https://aka.ms/SegoeFluentIcons) 并安装。
+    安装后需要重启应用，WPF 才能正确加载新字体。
+
+    :::
+
+- 对于 **Fluent System Icons**，字体文件已内置在库中，因此始终可用。
+
+### 许可与版权
+
+如上所述，使用受保护图标集可能引发版权争议。如果您使用自定义图标集，请确保许可证允许在项目中使用。
+
+如果您使用 Microsoft 预置图标集，请特别留意其许可和版权条款。
+
+## 另请参阅
+
+### 相关文章
+
+- [组件 / ImageIcon](./image-icon)
+
+- [组件 / SymbolIcon](./symbol-icon)
+
+- [组件 / PathIcon](./path-icon)
+
+- [组件 / IconAndText](./icon-and-text)
+
+- [组件 / Button](../basic-input/button)
+
+- [组件 / AppBarButton](../menu-and-toolbars/appbar-button)
+
+### Microsoft Learn
+
+- [Segoe Fluent Icons - Windows apps](https://learn.microsoft.com/zh-cn/windows/apps/design/style/segoe-fluent-icons-font)
+
+- [Segoe MDL2 Assets icons - Windows apps](https://learn.microsoft.com/zh-cn/windows/apps/design/style/segoe-ui-symbol-font)
+
+- [Design toolkits and samples for Windows apps](https://learn.microsoft.com/zh-cn/windows/apps/design/downloads#fonts)
+
+- [Iconography in Windows 11](https://learn.microsoft.com/zh-cn/windows/apps/design/signature-experiences/iconography)
+
+- [FontIcon Class (WinRT)](https://learn.microsoft.com/zh-cn/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.fonticon)

@@ -1,0 +1,269 @@
+---
+description: "一个通过选择相应选项卡来访问离散页面并显示内容的控件。"
+---
+
+# TabControl
+
+选项卡 (Tabs) 用于组织相关内容组，并允许在同一层级的内容页面之间进行导航。
+
+- **Class**: [System.Windows.Controls](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls)[.TabControl](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls.tabcontrol)
+
+- **Inheritance**: [Object](https://learn.microsoft.com/zh-cn/dotnet/api/system.object) → (...) → [Control](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls.control) → [ItemsControl](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls.itemscontrol) → [Selector](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls.primitives.selector) → [TabControl](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls.tabcontrol)
+
+
+## 示例
+
+### 基本的 TabControl
+
+下面的示例创建了一个包含 3 个选项卡的简单 TabControl。
+
+```xml
+<TabControl>
+
+    <TabItem Header="TabItem 1">
+        <TextBlock Text="Content 1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 2">
+        <TextBlock Text="Content 2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 3">
+        <TextBlock Text="Content 3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+</TabControl>
+```
+
+![一个基本的 TabControl](basic-tab-control.png)
+
+
+### 带图标的 TabItem
+
+你可以使用 **ui:TabItemHelper.Icon** 属性为每个 `TabItem` 添加图标。
+
+```xml
+<TabControl>
+
+    <TabItem Header="TabItem 1">
+        <ui:TabItemHelper.Icon>
+            <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.ActionCenter}"/>
+        </ui:TabItemHelper.Icon>
+        
+        <TextBlock Text="Content 1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 2">
+        <ui:TabItemHelper.Icon>
+            <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Settings}"/>
+        </ui:TabItemHelper.Icon>
+        
+        <TextBlock Text="Content 2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 3">
+        <ui:TabItemHelper.Icon>
+            <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Home}"/>
+        </ui:TabItemHelper.Icon>
+
+        <TextBlock Text="Content 3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+</TabControl>
+```
+
+![TabItem with icons](tab-item-with-icon.png)
+
+
+### 处理命令按钮
+
+TabControl 的默认样式带有关闭按钮，可用于移除或关闭选项卡。你可以使用 **ui:TabItemHelper.CloseTabButtonCommand** 来处理关闭按钮的点击事件。
+
+此外还有一个“添加选项卡”按钮，可用于创建新选项卡。你可以使用 **ui:TabControlHelper.AddTabButtonCommand** 来处理添加按钮的点击事件。
+
+如果你想为整个 TabControl 删除这些按钮，可以在 TabControl 上设置 **ui:TabControlHelper.IsAddTabButtonVisible** 为 `False`，这会同时移除关闭按钮和添加选项卡按钮。
+
+```xml
+<TabControl ui:TabControlHelper.IsAddTabButtonVisible="False">
+
+    <TabItem Header="TabItem 1">
+        <TextBlock Text="Content 1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 2">
+        <TextBlock Text="Content 2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 3">
+        <TextBlock Text="Content 3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+</TabControl>
+```
+
+![All close buttons are removed](remove-all-close-buttons.png)
+
+
+### 添加页眉和页脚
+
+你也可以使用 **ui:TabControlHelper.TabStripHeader** 和 **ui:TabControlHelper.TabStripFooter** 属性来为选项卡条添加页眉和页脚。
+
+由于这两个属性接受 `object` 值，你可以在页眉和页脚中放置任意内容，例如文本、控件、图标等。
+
+```xml
+<TabControl>
+    <ui:TabControlHelper.TabStripHeader>
+        <Border MinWidth="48" Background="Red">
+            <TextBlock Text="Header" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5"/>
+        </Border>
+    </ui:TabControlHelper.TabStripHeader>
+    <ui:TabControlHelper.TabStripFooter>
+        <Border MinWidth="48" Background="CornflowerBlue">
+            <TextBlock Text="Footer" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5"/>
+        </Border>
+    </ui:TabControlHelper.TabStripFooter>
+
+
+    <TabItem Header="TabItem 1">
+        <TextBlock Text="Content 1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 2">
+        <TextBlock Text="Content 2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 3">
+        <TextBlock Text="Content 3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+</TabControl>
+```
+
+![带有自定义页眉和页脚的 TabControl](with-header-and-footer.png)
+
+
+### Pivot 样式
+
+Pivot 样式支持在一组内容节之间通过触控滑动进行切换。要创建 Pivot 控件，只需将 Pivot 样式应用到 `TabControl` 即可。
+
+```xml
+<TabControl Style="{StaticResource {x:Static ui:ThemeKeys.TabControlPivotStyleKey}}">
+
+    <TabItem Header="TabItem 1">
+        <TextBlock Text="Content 1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 2">
+        <TextBlock Text="Content 2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 3">
+        <TextBlock Text="Content 3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+</TabControl>
+```
+
+![一个基本的 Pivot 样式](basic-pivot-style.png)
+
+
+:::warning
+
+一旦将 TabControl 应用为 Pivot 样式，`TabStripPlacement` 属性将不可用。Pivot 只能在顶部显示选项卡。
+
+这主要是因为我们尚未为其他放置场景完善代码；如果你有兴趣，可以在 [Pivot.xaml](https://github.com/iNKORE-NET/UI.WPF.Modern/blob/main/source/iNKORE.UI.WPF.Modern/Themes/Styles/Pivot.xaml) 中添加该功能，欢迎提交 PR！
+
+另外，如果你想为 Pivot 样式的 TabControl 添加页眉，请不要使用 `ui:TabControlHelper`，而应使用 `ui:PivotHelper`，例如：
+
+- `ui:TabControlHelper.TabStripHeader` → `ui:PivotHelper.LeftHeader`
+
+- `ui:TabControlHelper.TabStripFooter` → `ui:PivotHelper.RightHeader`
+
+:::
+
+
+### 带图标的 Pivot
+
+你也可以使用 **ui:TabItemHelper.Icon** 为 Pivot 的选项卡添加图标。但建议调整图标大小，因为 Pivot 的头部更大，推荐使用 `20` 或 `24` 的字体大小。
+
+```xml
+<TabControl Style="{StaticResource {x:Static ui:ThemeKeys.TabControlPivotStyleKey}}" >
+
+    <TabItem Header="TabItem 1">
+        <ui:TabItemHelper.Icon>
+            <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Shop}" FontSize="20"/>
+        </ui:TabItemHelper.Icon>
+        <TextBlock Text="Content 1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 2">
+        <ui:TabItemHelper.Icon>
+            <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Settings}" FontSize="20"/>
+        </ui:TabItemHelper.Icon>
+        <TextBlock Text="Content 2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+    <TabItem Header="TabItem 3">
+        <TextBlock Text="Content 3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </TabItem>
+
+</TabControl>
+```
+
+![一个带图标的 Pivot](pivot-with-icon.png)
+
+
+:::warning
+
+此功能仅在 **0.9.28** 或更高版本可用。如果你已设置 **ui:TabItemHelper.Icon** 却未看到图标，请考虑升级库版本。
+
+:::
+
+
+## 备注
+
+### 这是合适的控件吗？
+
+如果要创建一个显示选项卡集合的控件 (用于展示多个文档，并支持添加、关闭或移动) ，请使用带有默认样式的 `TabControl`。
+
+若要实现常见的顶部导航模式，我们建议使用 `NavigationView` 或带有 Pivot 样式的 `TabControl`。
+
+下面列出 `NavigationView` 与 `Pivot` 的一些关键差异：
+
+- Pivot 支持通过触控滑动在项之间切换。
+- Pivot 使用轮播 (Carousel) 处理溢出项，而 NavigationView 使用菜单下拉的方式展示溢出项，便于用户查看所有项。
+- Pivot 适合处理内容节之间的切换，而 NavigationView 在导航行为上提供更多控制能力。
+
+
+### 样式
+
+`TabControl` 内置了两种样式：
+
+- `DefaultTabControlStyle`：`TabControl` 的默认样式，可通过 `ui:ThemeKeys.DefaultTabControlStyleKey` 访问。
+
+- `TabControlPivotStyle`：`TabControl` 的 Pivot 样式，可通过 `ui:ThemeKeys.TabControlPivotStyleKey` 访问。
+
+`TabItem` 也内置了两种样式：
+
+- `DefaultTabItemStyle`：`TabItem` 的默认样式，可通过 `ui:ThemeKeys.DefaultTabItemStyleKey` 访问。
+
+- `TabItemPivotStyle`：`TabItem` 的 Pivot 样式，可通过 `ui:ThemeKeys.TabItemPivotStyleKey` 访问。
+
+
+## 另请参阅
+
+### 相关文章
+
+- [组件 / NavigationView](./navigation-view)
+
+### Microsoft Learn
+
+- [TabControl Class (WPF)](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.controls.tabcontrol)
+
+- [TabControl - WPF](https://learn.microsoft.com/zh-cn/dotnet/desktop/wpf/controls/tabcontrol)
+
+- [Tab View - Windows apps](https://learn.microsoft.com/zh-cn/windows/apps/design/controls/tab-view)
+
+- [Pivot - Windows apps](https://learn.microsoft.com/zh-cn/windows/apps/design/controls/pivot)
+
+- [Selector bar - Windows apps](https://learn.microsoft.com/zh-cn/windows/apps/design/controls/selector-bar)

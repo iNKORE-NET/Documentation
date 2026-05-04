@@ -6,9 +6,9 @@ description: "Provides the ability to create, configure, show, and manage the li
 
 The Window class in represents a window in a Windows application. It provides a rich set of features to manage and interact with the window, such as handling its content, appearance, and behavior. This document covers the essential aspects of the Window class, including its properties, methods, and events.
 
-- **Class**: [System.Windows](https://learn.microsoft.com/en-us/dotnet/api/system.windows)[.Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.button)
+- **Class**: [System.Windows](https://learn.microsoft.com/en-us/dotnet/api/system.windows)[.Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window)
 
-- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control) → [ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol) → [Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.window)
+- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control) → [ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol) → [Window](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window)
 
 ## Examples
 
@@ -55,13 +55,13 @@ The window is always using the default style and native frames unless you apply 
 
 ### System backdrops
 
-Since Windows 10, there are a few system-level backdrops that can be applied to the window. You can use **ui:WindowHelper.SystemBackdrop** property to apply the backdrop. For example, you can apply the mica effect with the following code:
+Since Windows 10, there are a few system-level backdrops that can be applied to the window. You can use **ui:WindowHelper.SystemBackdropType** property to apply the backdrop. For example, you can apply the Mica effect with the following code:
 
 ```ini
 ui:WindowHelper.SystemBackdropType="Mica"
 ```
 
-![Window with mica effect](with-mica-effect.jpg)
+![Window with Mica effect](with-mica-effect.jpg)
 
 ### Back button in title bar
 
@@ -122,7 +122,7 @@ public partial class MainWindow : Window
 }
 ```
 
-When clicking the back button, you may see the expected message box coming up. You can replace the message box with your own logic to navigate back to the previous window or page.
+When clicking the back button, you may see the expected MessageBox coming up. You can replace the MessageBox with your own logic to navigate back to the previous window or page.
 
 ![Window with back button](window-with-back-button.png)
 
@@ -160,7 +160,7 @@ For a better solution, you can turn off the exception breaking in the **Exceptio
 
 ![Don't break when PInvoke exception is thrown](dont-break-when-pinvoke-exception.png)
 
-Or you can simply UNcheck **Break when this exception type is thrown** or CHECK **(Except when throw from) iNKORE.UI.WPF.Modern.dll** when this exception appears, this will also ignore the exception.
+Or you can simply UNCHECK **Break when this exception type is thrown** or CHECK **(Except when throw from) iNKORE.UI.WPF.Modern.dll** when this exception appears, this will also ignore the exception.
 
 ![Except when throw from](except-when-throw-from.png)
 
@@ -174,19 +174,13 @@ Use the following classes to customize the window control along with the title b
 
 ## See also
 
-### Microsoft Learn
-
-- [Window Class (WPF)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window)
-
-### Related controls
-
-- [Flyout](./flyout)
-
-- [ContentDialog](./content-dialog)
-
-- [MessageBox](./message-box)
-
 ### Related articles
+
+- [Components / Flyout](./flyout)
+
+- [Components / ContentDialog](./content-dialog)
+
+- [Components / MessageBox](./message-box)
 
 - [Definitions / WindowHelper](%BASE_NAME%/definitions/controls/helpers/window-helper)
 
@@ -195,3 +189,7 @@ Use the following classes to customize the window control along with the title b
 - [Definitions / WindowCornerStyle](%BASE_NAME%/definitions/helpers/styles/window-corner-style)
 
 - [Definitions / BackdropType](%BASE_NAME%/definitions/helpers/styles/backdrop-type)
+
+### Microsoft Learn
+
+- [Window Class (WPF)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window)
