@@ -4,5 +4,195 @@ description: "A dialog box that can be customized to contain any XAML content."
 
 # ContentDialog
 
-We're still working on this, coming soon!
+Use a ContentDialog to ask the user for confirmation, or to show important information that requires the user's attention before continuing. Unlike a plain Window, a ContentDialog is shown modally above its owner window's content, and can be awaited asynchronously so your code can react to the button the user pressed.
 
+A ContentDialog can show up to three buttons in its footer (Primary, Secondary and Close), each of which can be wired up to a Click event, a Command, or both.
+
+- **Class**: [iNKORE.UI.WPF.Modern.Controls](..)[.ContentDialog](.)
+
+- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control) → [ContentControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol) → [ContentDialog](.)
+
+## Examples
+
+### Show a basic content dialog
+
+You can create a ContentDialog entirely in code and show it with `ShowAsync`. Since `ShowAsync` is asynchronous, you can await it to find out which button the user pressed once the dialog closes.
+
+```csharp
+using iNKORE.UI.WPF.Modern.Controls;
+
+var dialog = new ContentDialog
+{
+    Title = "Save your work?",
+    Content = "You have unsaved changes. Do you want to save them before closing?",
+    PrimaryButtonText = "Save",
+    SecondaryButtonText = "Don't Save",
+    CloseButtonText = "Cancel",
+    DefaultButton = ContentDialogButton.Primary
+};
+
+ContentDialogResult result = await dialog.ShowAsync();
+```
+
+### Handle the dialog result
+
+`ShowAsync` returns a `ContentDialogResult`, telling you which button closed the dialog. `ContentDialogResult.None` is returned when the dialog is dismissed without choosing Primary or Secondary, for example by pressing the Close button, pressing <kbd>Esc</kbd>, or calling `Hide()`.
+
+```csharp
+switch (result)
+{
+    case ContentDialogResult.Primary:
+        SaveDocument();
+        break;
+
+    case ContentDialogResult.Secondary:
+        // The user chose not to save, continue without saving.
+        break;
+
+    case ContentDialogResult.None:
+    default:
+        // The dialog was cancelled, do nothing.
+        break;
+}
+```
+
+### Define a reusable content dialog in XAML
+
+For anything beyond a couple of lines of text, it's cleaner to define the dialog as its own XAML class, the same way you would define a Window. This keeps the dialog's content and code-behind together, and lets you reuse it from anywhere in the app.
+
+```xml title="SaveChangesDialog.xaml"
+<ui:ContentDialog
+    x:Class="WpfApp1.SaveChangesDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+    Title="Save your work?"
+    PrimaryButtonText="Save"
+    SecondaryButtonText="Don't Save"
+    CloseButtonText="Cancel"
+    DefaultButton="Primary">
+    <StackPanel>
+        <TextBlock Text="You have unsaved changes." TextWrapping="Wrap" />
+        <CheckBox Content="Upload your content to the cloud." />
+    </StackPanel>
+</ui:ContentDialog>
+```
+
+```csharp title="SaveChangesDialog.xaml.cs"
+public partial class SaveChangesDialog : ContentDialog
+{
+    public SaveChangesDialog()
+    {
+        InitializeComponent();
+    }
+}
+```
+
+You can then show it from anywhere in your app with:
+
+```csharp
+ContentDialogResult result = await new SaveChangesDialog().ShowAsync();
+```
+
+### Choose an owner explicitly
+
+By default, `ShowAsync` shows the dialog above the currently active window. If you want to show it above a specific window instead, for example showing it above the main window while a secondary window is active, set the **Owner** property before calling `ShowAsync`:
+
+```csharp
+await new SaveChangesDialog { Owner = Application.Current.MainWindow }.ShowAsync();
+```
+
+### Validate input before closing
+
+Sometimes you need to validate input, or run an asynchronous operation, before letting the dialog close. Handle **PrimaryButtonClick** (or **SecondaryButtonClick** / **CloseButtonClick**) and set `args.Cancel` to keep the dialog open. If the validation itself needs to be asynchronous, take a deferral first so the dialog waits for you.
+
+```csharp title="SaveChangesDialog.xaml.cs"
+private async void SaveChangesDialog_PrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+{
+    if (string.IsNullOrWhiteSpace(FileNameBox.Text))
+    {
+        args.Cancel = true;
+        ErrorText.Text = "Please enter a file name.";
+        return;
+    }
+
+    var deferral = args.GetDeferral();
+    try
+    {
+        await SaveFileAsync(FileNameBox.Text);
+    }
+    finally
+    {
+        deferral.Complete();
+    }
+}
+```
+
+The **Closing** event works the same way, and additionally exposes the `Result` that's about to be returned, in case you need to validate regardless of which button was pressed.
+
+## Remarks
+
+### Is this the right control?
+
+Use ContentDialog when you need a modal dialog that interrupts the current task, requires an explicit response, and offers up to three actions (Primary, Secondary and Close). For lighter contextual UI that doesn't need to interrupt the user, consider [Flyout](./flyout) instead.
+
+### Only one dialog can be open at a time
+
+Only a single popup ContentDialog can be shown per owner window at any given moment. Trying to show a second one while the first is still open throws an `InvalidOperationException`. If your app can trigger a dialog from more than one place, be prepared to catch it:
+
+```csharp
+try
+{
+    await new SaveChangesDialog { Owner = Application.Current.MainWindow }.ShowAsync();
+}
+catch (InvalidOperationException)
+{
+    // A dialog is already open on that window.
+}
+```
+
+### Showing a dialog in place
+
+By default, a ContentDialog is shown in a popup layer that floats above the rest of the window. If the dialog is already placed somewhere in your visual tree (for example, inside a Grid) and you'd rather have it appear there instead of floating above everything, call `ShowAsync` with `ContentDialogPlacement.InPlace`:
+
+```csharp
+await MyInlineDialog.ShowAsync(ContentDialogPlacement.InPlace);
+```
+
+This only takes effect while the dialog already has a parent in the XAML tree. If it doesn't, it behaves the same as the default `ContentDialogPlacement.Popup`.
+
+### FullSizeDesired
+
+Set **FullSizeDesired** to `True` to have the dialog grow to fill the size of its owner window, which is useful for content that needs more room, such as a form or a long list.
+
+```xml
+<ui:ContentDialog FullSizeDesired="True" ... />
+```
+
+### Styling the buttons and the dialog
+
+- Use **PrimaryButtonStyle**, **SecondaryButtonStyle** and **CloseButtonStyle** to restyle the individual footer buttons.
+
+- Use **CornerRadius** to change the rounding of the dialog's corners, and **IsShadowEnabled** to toggle the drop shadow behind it.
+
+- Use **TitleTemplate** if you want the **Title** to be something other than plain text, such as an icon next to a heading.
+
+## See also
+
+### Microsoft Learn
+
+- [ContentDialog Class (WinRT)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.contentdialog)
+
+- [Dialogs and flyouts - Windows apps](https://learn.microsoft.com/en-us/windows/apps/design/controls/dialogs-and-flyouts)
+
+- [ContentControl Class (WPF)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.contentcontrol)
+
+### Related controls
+
+- [Window](./window)
+
+- [Flyout](./flyout)
+
+- [MessageBox](./messagebox)
+
+- [TeachingTip](./teachingtip)
