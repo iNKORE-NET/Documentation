@@ -4,4 +4,98 @@ description: "A control that presents a collection of items in rows and columns.
 
 # GridView
 
-We're still working on this, coming soon!
+Use a GridView to display a collection of items in a wrapping, tile-based layout, such as a photo gallery, a set of cards, or a grid of icons. Items flow from left to right and wrap onto a new line as space runs out, similar to the tile view in the Windows Photos app or Start menu.
+
+- **Class**: [iNKORE.UI.WPF.Modern.Controls](..)[.GridView](.)
+
+- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [ItemsControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.itemscontrol) → [ListBox](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.listbox) → ListViewBase → [GridView](.)
+
+## Examples
+
+### A basic GridView
+
+Bind **ItemsSource** and set an **ItemTemplate** to control how each item is drawn. Setting **IsItemClickEnabled** raises **ItemClick** whenever an item is clicked, regardless of the current **SelectionMode**, which is convenient when clicking an item should open or navigate to it instead of just selecting it.
+
+```xml
+<ui:GridView ItemsSource="{Binding Photos}"
+             IsItemClickEnabled="True"
+             ItemClick="GridView_ItemClick"
+             SelectionMode="Single">
+    <ui:GridView.ItemTemplate>
+        <DataTemplate>
+            <Image Width="190" Height="130" Source="{Binding ImagePath}" Stretch="UniformToFill" />
+        </DataTemplate>
+    </ui:GridView.ItemTemplate>
+</ui:GridView>
+```
+
+```csharp
+private void GridView_ItemClick(object sender, ItemClickEventArgs e)
+{
+    var photo = (PhotoItem)e.ClickedItem;
+    // Open the photo, navigate to a details page, etc.
+}
+```
+
+### Selecting multiple items
+
+Set **SelectionMode** to `Multiple` or `Extended` to let users select more than one item. With **IsMultiSelectCheckBoxEnabled** (the default), a checkbox fades in on the corner of each tile once multi-select is active, the same way it does in WinUI.
+
+```xml
+<ui:GridView SelectionMode="Multiple"
+             IsMultiSelectCheckBoxEnabled="True"
+             SelectionChanged="GridView_SelectionChanged"
+             ... />
+```
+
+### Controlling how items wrap
+
+By default, a GridView arranges its items with a horizontal `WrapPanel`, and spaces them using the `Margin` on **ItemContainerStyle**. You only need to replace **ItemsPanel** if you want a different arrangement entirely.
+
+```xml
+<ui:GridView ItemTemplate="{StaticResource PhotoTemplate}">
+    <ui:GridView.ItemContainerStyle>
+        <Style TargetType="ui:GridViewItem">
+            <Setter Property="Margin" Value="5" />
+        </Style>
+    </ui:GridView.ItemContainerStyle>
+
+    <ui:GridView.ItemsPanel>
+        <ItemsPanelTemplate>
+            <WrapPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+    </ui:GridView.ItemsPanel>
+</ui:GridView>
+```
+
+### Adding a header and footer
+
+Since GridView shares its base with the other list controls in this library, you can set **Header** and **Footer** directly, without needing an extra wrapping panel:
+
+```xml
+<ui:GridView Header="Recent Photos" Footer="{Binding PhotoCountText}" ... />
+```
+
+## Remarks
+
+### ItemClick vs. selection
+
+**IsItemClickEnabled** and **ItemClick** are independent of selection: `ItemClick` fires on any click even when `SelectionMode` is `None`, while `SelectionChanged` only fires when selection is enabled. Combine both when you need to both highlight the current item and react immediately to a click, as in the header/footer example above.
+
+## See also
+
+### Microsoft Learn
+
+- [GridView Class (WinRT)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.gridview)
+
+- [ListView and GridView - Windows apps](https://learn.microsoft.com/en-us/windows/apps/design/controls/lists)
+
+### Related controls
+
+- [ListView](%BASE_NAME%/components/collections/list-view)
+
+- [ListBox](%BASE_NAME%/components/collections/list-box)
+
+- [DataGrid](%BASE_NAME%/components/collections/data-grid)
+
+- [FlipView](%BASE_NAME%/components/collections/flip-view)
