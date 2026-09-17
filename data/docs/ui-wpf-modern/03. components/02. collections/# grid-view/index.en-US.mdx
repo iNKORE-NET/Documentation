@@ -78,38 +78,6 @@ Since GridView shares its base with the other list controls in this library, you
 
 ## Remarks
 
-### GridView vs. ListView with a GridView view
-
-WPF's native `ListView` can swap in different **View** implementations, and `System.Windows.Controls.GridView` is one of them, it turns every item into a single row split into multiple sortable, resizable columns (`GridViewColumn`), much like the "Details" view in File Explorer. This library restyles that native column header (`GridViewColumnHeader`) and the ListView's grid-view template to match Fluent 2, but the layout itself is still row-and-column based: items don't wrap, and each row shows one item's fields side by side.
-
-`ui:GridView`, by contrast, is a WinUI-style control built for tile and gallery layouts: its default panel wraps items onto new lines as space allows, and each `GridViewItem` renders as one self-contained tile from your `ItemTemplate`, not a row of separately bound columns.
-
-In short, they solve different layout problems rather than one being a "better" version of the other:
-
-- Use **ListView with a GridView view** when each item is best shown as a row of several bound fields under sortable, resizable column headers, for example a file list with Name, Date Modified, and Size columns.
-
-- Use **GridView** when the whole item, not a handful of fields, is the unit of display, and you want it to wrap into a responsive grid, for example photos, cards, or icons with a caption.
-
-### GridView vs. DataGrid
-
-`DataGrid` (the native WPF control, also restyled by this library, including per-column-type styles such as `DataGridHelper.TextColumnElementStyle`, `CheckBoxColumnElementStyle`, `ComboBoxColumnElementStyle`, and `HyperlinkColumnElementStyle`) is built for structured, spreadsheet-like data: in-place cell editing, auto-generated or explicitly typed columns, sorting, grouping, row details, and clipboard copy/paste.
-
-`GridView` has none of that. It has no concept of columns or cell editing at all, every item is rendered by your `ItemTemplate` as a single, non-editable tile that the user can only select or click.
-
-- Use **DataGrid** when users need to view *and edit* tabular data, or you need column-level behavior like typed editors, sorting, or auto-generated columns from a bound type.
-
-- Use **GridView** when you're presenting read-only, visually rich items that the user selects or clicks, rather than edits in place.
-
-### Choosing between the three
-
-As a quick rule of thumb:
-
-- Read-only images or cards that should wrap into a responsive grid → **GridView**.
-
-- A flat list where each item shows a few fields side by side under sortable columns, read-only → **ListView with a GridView view**.
-
-- Users need to edit values directly in a table, or you need typed/auto-generated columns → **DataGrid**.
-
 ### ItemClick vs. selection
 
 **IsItemClickEnabled** and **ItemClick** are independent of selection: `ItemClick` fires on any click even when `SelectionMode` is `None`, while `SelectionChanged` only fires when selection is enabled. Combine both when you need to both highlight the current item and react immediately to a click, as in the header/footer example above.
@@ -121,10 +89,6 @@ As a quick rule of thumb:
 - [GridView Class (WinRT)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.gridview)
 
 - [ListView and GridView - Windows apps](https://learn.microsoft.com/en-us/windows/apps/design/controls/lists)
-
-- [GridView Class (WPF, native column view)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.gridview)
-
-- [DataGrid Class (WPF)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.datagrid)
 
 ### Related controls
 
