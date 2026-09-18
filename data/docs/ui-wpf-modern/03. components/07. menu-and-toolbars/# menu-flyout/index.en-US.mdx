@@ -4,44 +4,138 @@ description: "Shows a contextual list of simple commands or options."
 
 # MenuFlyout
 
-We're still working on this, coming soon!
+Use a MenuFlyout to show a contextual, light-dismiss list of commands or options, most commonly attached to a button or shown as a right-click context menu. Its items are built from the native WPF `MenuItem`, not a separate WinUI-style item class, so anything you already know about `MenuItem` (icons, checkable items, nested submenus, `InputGestureText`) carries over directly.
 
-{/* {
-    "UniqueId": "MenuFlyout",
-    "Title": "MenuFlyout",
-    "Subtitle": "Shows a contextual list of simple commands or options.",
-    "ImagePath": "ms-appx:///Assets/ControlImages/MenuFlyout.png",
-    "ImageIconPath": "ms-appx:///Assets/ControlIcons/MenuFlyoutIcon.png",
-    "Description": "A MenuFlyout displays lightweight UI that is light dismissed by clicking or tapping off of it. Use it to let the user choose from a contextual list of simple commands or options.",
-    "Content": "<p>Look at the <i>MenuFlyoutPage.xaml</i> file in Visual Studio to see the full code.</p>",
-    "IsNew": false,
-    "IsUpdated": false,
-    "Docs": [
-    {
-        "Title": "MenuFlyout - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.menuflyout"
-    },
-    {
-        "Title": "MenuFlyoutItem - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.menuflyoutitem"
-    },
-    {
-        "Title": "MenuFlyoutSeparator - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.menuflyoutseparator"
-    },
-    {
-        "Title": "ToggleMenuFlyoutItem - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.togglemenuflyoutitem"
-    },
-    {
-        "Title": "Guidelines",
-        "Uri": "https://docs.microsoft.com/windows/apps/design/controls/menus"
-    }
-    ],
-    "RelatedControls": [
-    "Flyout",
-    "ContentDialog",
-    "Button",
-    "AppBarButton"
-    ]
-}, */}
+- **Class**: [iNKORE.UI.WPF.Modern.Controls](..)[.MenuFlyout](.)
+
+- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [DependencyObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.dependencyobject) → FlyoutBase → [MenuFlyout](.)
+
+## Examples
+
+### Attaching a MenuFlyout to an AppBarButton
+
+[AppBarButton](./appbar-button) has its own **Flyout** property, so setting it there is the most common way a MenuFlyout gets shown:
+
+```xml
+<ui:AppBarButton Label="Sort">
+    <ui:AppBarButton.Icon>
+        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Sort}" />
+    </ui:AppBarButton.Icon>
+    <ui:AppBarButton.Flyout>
+        <ui:MenuFlyout>
+            <MenuItem Header="By rating" Click="MenuFlyoutItem_Click" Tag="rating" />
+            <MenuItem Header="By match" Click="MenuFlyoutItem_Click" Tag="match" />
+            <MenuItem Header="By distance" Click="MenuFlyoutItem_Click" Tag="distance" />
+        </ui:MenuFlyout>
+    </ui:AppBarButton.Flyout>
+</ui:AppBarButton>
+```
+
+### Attaching a MenuFlyout to any element
+
+For anything that isn't an AppBarButton, use the attached **FlyoutService.Flyout** property instead:
+
+```xml
+<Button Content="Options">
+    <ui:FlyoutService.Flyout>
+        <ui:MenuFlyout>
+            <MenuItem Header="Reset" />
+            <Separator />
+            <MenuItem x:Name="RepeatItem" Header="Repeat" IsCheckable="True" IsChecked="True" />
+            <MenuItem x:Name="ShuffleItem" Header="Shuffle" IsCheckable="True" IsChecked="True" />
+        </ui:MenuFlyout>
+    </ui:FlyoutService.Flyout>
+</Button>
+```
+
+### Cascading submenus
+
+Nest `MenuItem`s inside another `MenuItem` to get a submenu, exactly like a native context menu:
+
+```xml
+<ui:MenuFlyout>
+    <MenuItem Header="Open" />
+    <MenuItem Header="Send to">
+        <MenuItem Header="Bluetooth" />
+        <MenuItem Header="Desktop (shortcut)" />
+        <MenuItem Header="Compressed file">
+            <MenuItem Header="Compress to .zip" />
+            <MenuItem Header="Compress and email" />
+        </MenuItem>
+    </MenuItem>
+</ui:MenuFlyout>
+```
+
+### Icons and keyboard accelerator hints
+
+Set `MenuItem.Icon` to any `IconElement`, and `InputGestureText` to show a shortcut hint:
+
+```xml
+<ui:MenuFlyout>
+    <MenuItem Header="Share" InputGestureText="Ctrl+S">
+        <MenuItem.Icon>
+            <ui:FontIcon Glyph="&#xE72D;" />
+        </MenuItem.Icon>
+    </MenuItem>
+    <MenuItem Header="Copy" InputGestureText="Ctrl+C">
+        <MenuItem.Icon>
+            <ui:FontIcon Glyph="&#xE16F;" />
+        </MenuItem.Icon>
+    </MenuItem>
+    <Separator />
+    <MenuItem Header="Rename" />
+</ui:MenuFlyout>
+```
+
+### Mutually exclusive options
+
+Use this library's **RadioMenuItem** for a group of options where only one can be selected, group them with a shared **GroupName**:
+
+```xml
+<ui:MenuFlyout>
+    <ui:RadioMenuItem Header="Landscape" GroupName="OrientationGroup" />
+    <ui:RadioMenuItem Header="Portrait" GroupName="OrientationGroup" IsChecked="True" />
+    <Separator />
+    <ui:RadioMenuItem Header="Small icons" GroupName="SizeGroup" />
+    <ui:RadioMenuItem Header="Medium icons" GroupName="SizeGroup" IsChecked="True" />
+    <ui:RadioMenuItem Header="Large icons" GroupName="SizeGroup" />
+</ui:MenuFlyout>
+```
+
+## Remarks
+
+### There are no separate MenuFlyoutItem/MenuFlyoutSeparator/ToggleMenuFlyoutItem classes
+
+WinUI's MenuFlyout is built from `MenuFlyoutItem`, `MenuFlyoutSeparator`, and `ToggleMenuFlyoutItem`. This library doesn't port those as separate classes, instead, a MenuFlyout's items are plain native WPF types:
+
+- A regular command → `MenuItem`
+
+- A checkable command (WinUI's `ToggleMenuFlyoutItem`) → `MenuItem` with `IsCheckable="True"`
+
+- A separator (WinUI's `MenuFlyoutSeparator`) → plain `Separator`
+
+- A mutually exclusive option (WinUI's `RadioMenuFlyoutItem`) → this library's **RadioMenuItem**
+
+If you're porting XAML from WinUI, swap those class names for the ones above rather than looking for a matching type in this library.
+
+### MenuFlyout vs. CommandBarFlyout
+
+Both pop up on demand, but they suit different shapes of content: MenuFlyout is a vertical list of text commands and options, closer to a right-click context menu, while [CommandBarFlyout](./command-bar-flyout) is a horizontal row of icon buttons with an optional overflow menu, closer to a mini toolbar. Use MenuFlyout for "pick one of these options"; use CommandBarFlyout for "here are some quick actions for this object."
+
+## See also
+
+### Microsoft Learn
+
+- [MenuFlyout Class (WinRT)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.menuflyout)
+
+- [Menus - Windows apps](https://learn.microsoft.com/en-us/windows/apps/design/controls/menus)
+
+### Related controls
+
+- [MenuBar](./menu-bar)
+
+- [AppBarButton](./appbar-button)
+
+- [CommandBarFlyout](./command-bar-flyout)
+
+- [Flyout](%BASE_NAME%/components/dialogs/flyout)

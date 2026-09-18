@@ -4,47 +4,120 @@ description: "A button that's styled for use in a CommandBar."
 
 # AppBarButton
 
-We're still working on this, coming soon!
+Use an AppBarButton for commands hosted in a [CommandBar](./command-bar), a [CommandBarFlyout](./command-bar-flyout), or anywhere else you want a button that follows the same icon-and-label styling. AppBarButton differs from a plain `Button` in a few ways:
 
-{/* {
-    "UniqueId": "AppBarButton",
-    "Title": "AppBarButton",
-    "Subtitle": "A button that's styled for use in a CommandBar.",
-    "ImagePath": "ms-appx:///Assets/ControlImages/AppBarButton.png",
-    "ImageIconPath": "ms-appx:///Assets/ControlIcons/AppBarButtonIcon.png",
-    "Description": "App bar buttons differ from standard buttons in several ways:\n- Their default appearance is a transparent background with a smaller size.\n- You use the Label and Icon properties to set the content instead of the Content property. The Content property is ignored.\n- The button's IsCompact property controls its size.",
-    "Content": "<p>You can open the app bar and toggle the IsCompact button to see how the app bar buttons on this page change.</p><p>Use the <b>Label</b> and <b>Icon</b> properties to define the content of the app bar buttons. Set the <b>Label</b> property to a string to specify the text label. The label is shown by default but is hidden when the button is in its compact state, so you also need to specify a meaningful icon. To do that, set the button's <b>Icon</b> property to an element derived from the <b>IconElement</b> class. Four kinds of icon elements are provided:</p><p><b>FontIcon</b> - The icon is based on a glyph from the specified font family.</p><p><b>BitmapIcon</b> - The icon is based on a bitmap image file with the specified Uri.</p><p><b>PathIcon</b> - The icon is based on Path data.</p><p><b>SymbolIcon</b> - The icon is based on a predefined list of glyphs from the Segoe UI Symbol font.</p><p>Look at the <i>AppBarButtonPage.xaml</i> file in Visual Studio to see the full code for this page.</p>",
-    "IsNew": false,
-    "IsUpdated": false,
-    "Docs": [
-    {
-        "Title": "AppBarButton - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.appbarbutton"
-    },
-    {
-        "Title": "SymbolIcon - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.symbolicon"
-    },
-    {
-        "Title": "FontIcon - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.fonticon"
-    },
-    {
-        "Title": "BitmapIcon - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.bitmapicon"
-    },
-    {
-        "Title": "PathIcon - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.pathicon"
-    },
-    {
-        "Title": "Guidelines",
-        "Uri": "https://docs.microsoft.com/windows/apps/design/controls/command-bar"
-    }
-    ],
-    "RelatedControls": [
-    "AppBarToggleButton",
-    "AppBarSeparator",
-    "CommandBar"
-    ]
-}, */}
+- Its default appearance is a transparent background at a smaller size than a standard button.
+
+- You set its content through the **Label** and **Icon** properties instead of `Content`.
+
+- Its **IsCompact** property controls whether the label is shown at all, or the button shrinks down to just its icon.
+
+- **Class**: [iNKORE.UI.WPF.Modern.Controls](..)[.AppBarButton](.)
+
+- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [ButtonBase](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.primitives.buttonbase) → [Button](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.button) → [AppBarButton](.)
+
+## Examples
+
+### A basic AppBarButton with an icon
+
+Set **Label** to the button's text, and **Icon** to any `IconElement`, most commonly a **FontIcon**:
+
+```xml
+<ui:AppBarButton
+    Click="AppBarButton_Click"
+    Label="Home">
+    <ui:AppBarButton.Icon>
+        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Home}" />
+    </ui:AppBarButton.Icon>
+</ui:AppBarButton>
+```
+
+**Icon** also accepts a **PathIcon** (or any other `IconElement`) if a font glyph doesn't cover what you need:
+
+```xml
+<ui:AppBarButton Label="Custom">
+    <ui:AppBarButton.Icon>
+        <ui:PathIcon Data="F1 M 20,20L 24,10L 24,24L 5,24" />
+    </ui:AppBarButton.Icon>
+</ui:AppBarButton>
+```
+
+### Binding a command
+
+AppBarButton works with the same `Command`/`CommandParameter`/`CommandBindings` you'd use on any `Button`:
+
+```xml
+<ui:AppBarButton
+    Command="Save"
+    Label="Save">
+    <ui:AppBarButton.CommandBindings>
+        <CommandBinding Command="Save" CanExecute="Save_CanExecute" />
+    </ui:AppBarButton.CommandBindings>
+    <ui:AppBarButton.Icon>
+        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Save}" />
+    </ui:AppBarButton.Icon>
+</ui:AppBarButton>
+```
+
+### Attaching a flyout
+
+Set **Flyout** to show a [MenuFlyout](./menu-flyout) (or any `FlyoutBase`) when the button is clicked, instead of raising `Click`:
+
+```xml
+<ui:AppBarButton Label="Sort">
+    <ui:AppBarButton.Icon>
+        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Sort}" />
+    </ui:AppBarButton.Icon>
+    <ui:AppBarButton.Flyout>
+        <ui:MenuFlyout>
+            <MenuItem Header="By rating" Click="MenuFlyoutItem_Click" Tag="rating" />
+            <MenuItem Header="By match" Click="MenuFlyoutItem_Click" Tag="match" />
+            <MenuItem Header="By distance" Click="MenuFlyoutItem_Click" Tag="distance" />
+        </ui:MenuFlyout>
+    </ui:AppBarButton.Flyout>
+</ui:AppBarButton>
+```
+
+## Remarks
+
+### IsCompact and label position
+
+**IsCompact** shrinks the button down so only the icon shows, which is what a [CommandBar](./command-bar) does automatically to primary commands when it runs out of horizontal room. **LabelPosition** lets an individual button opt out of the bar's **DefaultLabelPosition**, for example collapsing just one button's label while the rest keep theirs.
+
+### Icon types
+
+**Icon** accepts any `IconElement`. This library ports four of them from WinUI:
+
+- **FontIcon** — a glyph from an icon font, most commonly `SegoeFluentIcons`.
+
+- **PathIcon** — a vector icon described with `Path` mini-language geometry data.
+
+- **BitmapIcon** / **ImageIcon** — an icon based on a bitmap image.
+
+`SymbolIcon` also exists, ported from WinUI, but it's marked obsolete in favor of `FontIcon`.
+
+### InputGestureText vs. keyboard accelerators
+
+**InputGestureText** just displays a hint string (like "Ctrl+S") next to the button's label or in its overflow row, it does not by itself make that shortcut work. Wire up the actual shortcut the normal WPF way (an `InputBinding`/`KeyBinding`, or `AddKeyboardAccelerator` when the button lives in a [CommandBar](./command-bar)).
+
+## See also
+
+### Microsoft Learn
+
+- [AppBarButton Class (WinRT)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.appbarbutton)
+
+- [Command bar - Windows apps](https://learn.microsoft.com/en-us/windows/apps/design/controls/command-bar)
+
+### Related controls
+
+- [AppBarToggleButton](./appbar-toggle-button)
+
+- [AppBarRepeatButton](./appbar-repeat-button)
+
+- [AppBarSeparator](./appbar-separator)
+
+- [CommandBar](./command-bar)
+
+- [CommandBarFlyout](./command-bar-flyout)
+
+- [MenuFlyout](./menu-flyout)

@@ -4,34 +4,87 @@ description: "A mini-toolbar displaying proactive commands, and an optional menu
 
 # CommandBarFlyout
 
-We're still working on this, coming soon!
+Use a CommandBarFlyout to show a small, contextual toolbar of commands for a specific object, for example the selection toolbar that appears when you select text or right-click an image. It's essentially a [CommandBar](./command-bar) hosted inside a flyout: it has its own **PrimaryCommands** and **SecondaryCommands**, and closes itself automatically once a command is invoked.
 
-{/* {
-    "UniqueId": "CommandBarFlyout",
-    "Title": "CommandBarFlyout",
-    "Subtitle": "A mini-toolbar displaying proactive commands, and an optional menu of commands.",
-    "ImagePath": "ms-appx:///Assets/ControlImages/CommandBarFlyout.png",
-    "ImageIconPath": "ms-appx:///Assets/ControlIcons/CommandBarFlyoutIcon.png",
-    "Description": "A mini-toolbar which displays a set of proactive commands, as well as a secondary menu of commands if desired.",
-    "Content": "",
-    "IsNew": false,
-    "IsUpdated": false,
-    "Docs": [
-    {
-        "Title": "CommandBarFlyout - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.commandbarflyout"
-    },
-    {
-        "Title": "Guidelines",
-        "Uri": "https://docs.microsoft.com/windows/apps/design/controls/command-bar-flyout"
-    }
-    ],
-    "RelatedControls": [
-    "CommandBar",
-    "MenuFlyout",
-    "RichEditBox",
-    "TextBox",
-    "StandardUICommand",
-    "XamlUICommand"
-    ]
-}, */}
+- **Class**: [iNKORE.UI.WPF.Modern.Controls](..)[.CommandBarFlyout](.)
+
+- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [DependencyObject](https://learn.microsoft.com/en-us/dotnet/api/system.windows.dependencyobject) → FlyoutBase → [CommandBarFlyout](.)
+
+## Examples
+
+### A CommandBarFlyout for an in-app object
+
+Define the flyout once as a resource, and attach it wherever it's needed, here, on a button that wraps an image:
+
+```xml
+<Page.Resources>
+    <ui:CommandBarFlyout x:Key="ImageCommandBarFlyout" Placement="RightEdgeAlignedTop">
+        <ui:AppBarButton Label="Share" ToolTipService.ToolTip="Share" Click="OnElementClicked">
+            <ui:AppBarButton.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Share}" />
+            </ui:AppBarButton.Icon>
+        </ui:AppBarButton>
+        <ui:AppBarButton Label="Save" ToolTipService.ToolTip="Save" Click="OnElementClicked">
+            <ui:AppBarButton.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Save}" />
+            </ui:AppBarButton.Icon>
+        </ui:AppBarButton>
+        <ui:AppBarButton Label="Delete" ToolTipService.ToolTip="Delete" Click="OnElementClicked">
+            <ui:AppBarButton.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Delete}" />
+            </ui:AppBarButton.Icon>
+        </ui:AppBarButton>
+
+        <ui:CommandBarFlyout.SecondaryCommands>
+            <ui:AppBarButton Label="Resize" Click="OnElementClicked" />
+            <ui:AppBarButton Label="Move" Click="OnElementClicked" />
+        </ui:CommandBarFlyout.SecondaryCommands>
+    </ui:CommandBarFlyout>
+</Page.Resources>
+
+<Button x:Name="MyImageButton"
+        Click="MyImageButton_Click"
+        ContextMenuOpening="MyImageButton_ContextMenuOpening">
+    <Image Source="/Assets/SampleMedia/rainier.jpg" Height="300" />
+</Button>
+```
+
+Show it explicitly through code, for example in response to a click or a context-menu request, using the `FlyoutBase.ShowAt` pattern:
+
+```csharp
+private void MyImageButton_Click(object sender, RoutedEventArgs e)
+{
+    var flyout = (CommandBarFlyout)Resources["ImageCommandBarFlyout"];
+    flyout.ShowAt((FrameworkElement)sender);
+}
+```
+
+## Remarks
+
+### It closes itself after a command runs
+
+CommandBarFlyout wires up its own `Click` (for buttons) and `Checked`/`Unchecked` (for toggle buttons) handling on every command you add, primary or secondary, and hides itself automatically once one of them fires. You don't need to call `Hide()` yourself after handling a command's `Click` event. The one exception is a button whose own **Flyout** is set, clicking it opens that flyout instead of closing the CommandBarFlyout.
+
+### CommandBarFlyout vs. CommandBar
+
+Reach for CommandBarFlyout instead of a plain [CommandBar](./command-bar) when the commands only make sense in the context of a specific object or selection, and should disappear once the user acts or clicks away, rather than being a permanent, always-visible part of your window's layout.
+
+### CommandBarFlyout vs. MenuFlyout
+
+CommandBarFlyout and [MenuFlyout](./menu-flyout) both pop up contextually, but they suit different content: CommandBarFlyout is for a row of icon buttons (proactive commands, plus an optional overflow menu), while MenuFlyout is for a vertical list of text commands, checkable items, and nested submenus, closer to a classic right-click context menu.
+
+## See also
+
+### Microsoft Learn
+
+- [CommandBarFlyout Class (WinRT)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.commandbarflyout)
+
+- [Command bar flyout - Windows apps](https://learn.microsoft.com/en-us/windows/apps/design/controls/command-bar-flyout)
+
+### Related controls
+
+- [CommandBar](./command-bar)
+
+- [MenuFlyout](./menu-flyout)
+
+- [AppBarButton](./appbar-button)

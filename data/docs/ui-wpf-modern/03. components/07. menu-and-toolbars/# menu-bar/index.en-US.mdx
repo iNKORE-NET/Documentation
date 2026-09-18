@@ -4,32 +4,101 @@ description: "A classic menu, allowing the display of MenuItems containing MenuF
 
 # MenuBar
 
-We're still working on this, coming soon!
+A MenuBar is the classic row of menus across the top of a window, File, Edit, View, and so on. Unlike the other controls on this page, there's no separate `MenuBar` class in this library: it's just this library's Fluent 2 restyling of the native WPF **Menu** control, used the way you'd normally use a `Menu` at the top of a window.
 
-{/* {
-    "UniqueId": "MenuBar",
-    "Title": "MenuBar",
-    "Subtitle": "A classic menu, allowing the display of MenuItems containing MenuFlyoutItems.",
-    "ImagePath": "ms-appx:///Assets/ControlImages/MenuBar.png",
-    "ImageIconPath": "ms-appx:///Assets/ControlIcons/MenuBarIcon.png",
-    "Description": "The Menubar simplifies the creation of basic applications by providing a set of menus at the top of the app or window.",
-    "Content": "",
-    "IsNew": false,
-    "IsUpdated": false,
-    "Docs": [
-    {
-        "Title": "MenuBar - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.UI.Xaml.Controls.MenuBar"
-    },
-    {
-        "Title": "Guidelines",
-        "Uri": "https://docs.microsoft.com/windows/apps/design/controls/menus"
-    }
-    ],
-    "RelatedControls": [
-    "CommandBar",
-    "MenuFlyout",
-    "StandardUICommand",
-    "XamlUICommand"
-    ]
-}, */}
+- **Class**: [System.Windows.Controls](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls)[.Menu](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.menu)
+
+- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [ItemsControl](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.itemscontrol) → [Menu](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.menu)
+
+Because it's the native `Menu`, no `xmlns:ui` prefix is needed on the `<Menu>` element itself, only on anything from this library that you nest inside it, such as **RadioMenuItem** (see [Submenus, separators, and radio items](#submenus-separators-and-radio-items) below).
+
+## Examples
+
+### A basic MenuBar
+
+Build it the same way you always would with WPF's `Menu`/`MenuItem`, top-level `MenuItem`s become the menu headers, and their children become the dropdown items:
+
+```xml
+<Menu>
+    <MenuItem Header="File">
+        <MenuItem Header="New" Click="OnElementClicked" />
+        <MenuItem Header="Open" Click="OnElementClicked" />
+        <MenuItem Header="Save" Click="OnElementClicked" />
+        <MenuItem Header="Exit" Click="OnElementClicked" />
+    </MenuItem>
+    <MenuItem Header="Edit">
+        <MenuItem Header="Undo" Click="OnElementClicked" />
+        <MenuItem Header="Cut" Click="OnElementClicked" />
+        <MenuItem Header="Copy" Click="OnElementClicked" />
+        <MenuItem Header="Paste" Click="OnElementClicked" />
+    </MenuItem>
+    <MenuItem Header="Help">
+        <MenuItem Header="About" Click="OnElementClicked" />
+    </MenuItem>
+</Menu>
+```
+
+### Keyboard accelerators
+
+Set **InputGestureText** on any `MenuItem` to show a shortcut hint next to it, the same way native WPF does:
+
+```xml
+<MenuItem Header="File">
+    <MenuItem Header="New" InputGestureText="Ctrl+N" />
+    <MenuItem Header="Open..." InputGestureText="Ctrl+O" />
+    <MenuItem Header="Save" InputGestureText="Ctrl+S" />
+</MenuItem>
+```
+
+As with [AppBarButton](./appbar-button), this only displays the hint text, actually wire the shortcut up with an `InputBinding`/`KeyBinding` (or `AddKeyboardAccelerator`) elsewhere.
+
+### Submenus, separators, and radio items
+
+Nest `MenuItem`s to create a submenu, use a plain `Separator` to group items, and use this library's **RadioMenuItem** for mutually exclusive options within a group:
+
+```xml
+<MenuItem Header="File">
+    <MenuItem Header="New">
+        <MenuItem Header="Plain Header Document" Click="OnElementClicked" />
+        <MenuItem Header="Rich Header Document" Click="OnElementClicked" />
+    </MenuItem>
+    <MenuItem Header="Open" Click="OnElementClicked" />
+    <Separator />
+    <MenuItem Header="Exit" Click="OnElementClicked" />
+</MenuItem>
+
+<MenuItem Header="View">
+    <ui:RadioMenuItem Header="Landscape" GroupName="OrientationGroup" />
+    <ui:RadioMenuItem Header="Portrait" GroupName="OrientationGroup" IsChecked="True" />
+</MenuItem>
+```
+
+## Remarks
+
+### There's no dedicated MenuBar class
+
+If you've used WinUI, its `MenuBar` is its own class distinct from `Menu`. This library doesn't port that class, since the native WPF `Menu` already fills that role once restyled, there's no functional difference to make up for. Everything you'd expect from a WinUI MenuBar, top-level headers, dropdowns, keyboard navigation and access keys, works through the plain `Menu`/`MenuItem` objects shown above.
+
+### MenuBar vs. MenuFlyout
+
+A MenuBar (`Menu`) is meant to sit permanently in your window's layout, typically at the top. [MenuFlyout](./menu-flyout) is for a menu that only appears on demand, attached to a button or shown at a point, and disappears once the user picks something or clicks away. If you're building a persistent File/Edit/View row, use `Menu`; if you're building a right-click or dropdown menu, use MenuFlyout.
+
+### RadioMenuItem groups by GroupName, not by parent
+
+**RadioMenuItem** (this library's addition on top of native `MenuItem`) makes checking one item automatically uncheck the others that share the same **GroupName**, regardless of nesting, it doesn't matter whether they're siblings under the same parent `MenuItem`. Give each mutually exclusive group of options its own `GroupName` string.
+
+## See also
+
+### Microsoft Learn
+
+- [Menu Class (WPF)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.menu)
+
+- [MenuBar Class (WinRT)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.menubar)
+
+- [Menus - Windows apps](https://learn.microsoft.com/en-us/windows/apps/design/controls/menus)
+
+### Related controls
+
+- [MenuFlyout](./menu-flyout)
+
+- [CommandBar](./command-bar)
