@@ -4,31 +4,85 @@ description: "A vertical line that's used to visually separate groups of command
 
 # AppBarSeparator
 
-We're still working on this, coming soon!
+Use an AppBarSeparator to visually split a [CommandBar](./command-bar) (or [CommandBarFlyout](./command-bar-flyout)) into groups of related commands, for example separating clipboard actions from formatting actions. It renders as a short vertical line, and, like [AppBarButton](./appbar-button), has a compact state that reduces its padding to match.
 
-{/* {
-    "UniqueId": "AppBarSeparator",
-    "Title": "AppBarSeparator",
-    "Subtitle": "A vertical line that's used to visually separate groups of commands in an app bar.",
-    "ImagePath": "ms-appx:///Assets/ControlImages/AppBarSeparator.png",
-    "ImageIconPath": "ms-appx:///Assets/ControlIcons/AppBarSeparatorIcon.png",
-    "Description": "An AppBarSeparator creates a vertical line to visually separate groups of commands in a app bar. It has a compact state with reduced padding to match the compact state of the AppBarButton and AppBarToggleButton controls.",
-    "Content": "<p>You can open the app bar and toggle the IsCompact button to see how the app bar buttons and separators on this page change.</p><p>When the <b>IsCompact</b> property is true, the padding around the <b>AppBarSeparator</b> is reduced.</p><p>Look at the <i>AppBarSeparatorPage.xaml</i> file in Visual Studio to see the full code for this page.</p>",
-    "IsNew": false,
-    "IsUpdated": false,
-    "Docs": [
-    {
-        "Title": "AppBarSeparator - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.appbarseparator"
-    },
-    {
-        "Title": "Guidelines",
-        "Uri": "https://docs.microsoft.com/windows/apps/design/controls/command-bar"
-    }
-    ],
-    "RelatedControls": [
-    "AppBarButton",
-    "AppBarToggleButton",
-    "CommandBar"
-    ]
-}, */}
+- **Class**: [iNKORE.UI.WPF.Modern.Controls](..)[.AppBarSeparator](.)
+
+- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control) → [AppBarSeparator](.)
+
+## Examples
+
+### Grouping commands in a CommandBar
+
+Place an AppBarSeparator between the buttons you want visually split apart:
+
+```xml
+<ui:CommandBar DefaultLabelPosition="Bottom">
+    <ui:CommandBar.PrimaryCommands>
+        <ui:AppBarButton Label="Attach Camera">
+            <ui:AppBarButton.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.AttachCamera}" />
+            </ui:AppBarButton.Icon>
+        </ui:AppBarButton>
+
+        <ui:AppBarSeparator />
+
+        <ui:AppBarButton Label="Like">
+            <ui:AppBarButton.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Like}" />
+            </ui:AppBarButton.Icon>
+        </ui:AppBarButton>
+        <ui:AppBarButton Label="Dislike">
+            <ui:AppBarButton.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Dislike}" />
+            </ui:AppBarButton.Icon>
+        </ui:AppBarButton>
+
+        <ui:AppBarSeparator />
+
+        <ui:AppBarButton Label="Orientation">
+            <ui:AppBarButton.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Orientation}" />
+            </ui:AppBarButton.Icon>
+        </ui:AppBarButton>
+    </ui:CommandBar.PrimaryCommands>
+</ui:CommandBar>
+```
+
+### Adding a separator at runtime
+
+Since it's a lightweight `Control` with no content, an AppBarSeparator can just be constructed directly when building a [CommandBar](./command-bar) in code:
+
+```csharp
+PrimaryCommandBar.SecondaryCommands.Add(new AppBarButton { Label = "Button 2" });
+PrimaryCommandBar.SecondaryCommands.Add(new AppBarSeparator());
+PrimaryCommandBar.SecondaryCommands.Add(new AppBarButton { Label = "Button 3" });
+```
+
+## Remarks
+
+### It only makes sense inside a command surface
+
+AppBarSeparator implements the same `ICommandBarElement` interface as [AppBarButton](./appbar-button) and [AppBarToggleButton](./appbar-toggle-button), which is what lets a [CommandBar](./command-bar) or [CommandBarFlyout](./command-bar-flyout) participate in dynamic overflow with it. Using it outside one of those hosts has no real effect since there's nothing to lay it out.
+
+### IsCompact
+
+Like the other AppBar elements, **IsCompact** reduces the separator's padding to match a [CommandBar](./command-bar) whose primary commands have collapsed down to icon-only. You don't usually need to set this yourself, the owning CommandBar keeps it in sync automatically.
+
+## See also
+
+### Microsoft Learn
+
+- [AppBarSeparator Class (WinRT)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.appbarseparator)
+
+- [Command bar - Windows apps](https://learn.microsoft.com/en-us/windows/apps/design/controls/command-bar)
+
+### Related controls
+
+- [AppBarButton](./appbar-button)
+
+- [AppBarToggleButton](./appbar-toggle-button)
+
+- [AppBarRepeatButton](./appbar-repeat-button)
+
+- [CommandBar](./command-bar)

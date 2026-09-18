@@ -1,0 +1,101 @@
+---
+description: "A button that's styled for use in a CommandBar, and raises Click repeatedly while pressed and held."
+---
+
+# AppBarRepeatButton
+
+AppBarRepeatButton is the same idea as [AppBarButton](./appbar-button), but built on WPF's native `RepeatButton` instead of `Button`: holding it down keeps raising **Click** on a timer, instead of only once. Use it in a [CommandBar](./command-bar) or [CommandBarFlyout](./command-bar-flyout) for commands that make sense to repeat while held, such as zoom in/out, volume up/down, or nudging a value.
+
+- **Class**: [iNKORE.UI.WPF.Modern.Controls](..)[.AppBarRepeatButton](.)
+
+- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [ButtonBase](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.primitives.buttonbase) → [RepeatButton](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.primitives.repeatbutton) → [AppBarRepeatButton](.)
+
+## Examples
+
+### A basic AppBarRepeatButton
+
+It's used exactly like [AppBarButton](./appbar-button): set **Label** and **Icon** instead of `Content`, and handle **Click**.
+
+```xml
+<ui:AppBarRepeatButton Click="ZoomIn_Click" Label="Zoom in">
+    <ui:AppBarRepeatButton.Icon>
+        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.ZoomIn}" />
+    </ui:AppBarRepeatButton.Icon>
+</ui:AppBarRepeatButton>
+```
+
+```csharp
+private void ZoomIn_Click(object sender, RoutedEventArgs e)
+{
+    CurrentZoom = Math.Min(CurrentZoom + 0.1, 4.0);
+}
+```
+
+While the button is held down, `Click` keeps firing, so `CurrentZoom` keeps increasing until the user releases the mouse or lifts their finger.
+
+### Controlling the repeat timing
+
+**Delay** and **Interval**, inherited from the native `RepeatButton`, control how long to wait before the first repeat and how often it repeats after that (both in milliseconds):
+
+```xml
+<ui:AppBarRepeatButton
+    Click="VolumeDown_Click"
+    Delay="400"
+    Interval="80"
+    Label="Volume down">
+    <ui:AppBarRepeatButton.Icon>
+        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.VolumeDown}" />
+    </ui:AppBarRepeatButton.Icon>
+</ui:AppBarRepeatButton>
+```
+
+### In a CommandBar
+
+AppBarRepeatButton participates in overflow and layout the same way [AppBarButton](./appbar-button) does, so it can go straight into a [CommandBar](./command-bar)'s primary or secondary commands:
+
+```xml
+<ui:CommandBar DefaultLabelPosition="Right">
+    <ui:AppBarRepeatButton Click="ZoomIn_Click" Label="Zoom in">
+        <ui:AppBarRepeatButton.Icon>
+            <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.ZoomIn}" />
+        </ui:AppBarRepeatButton.Icon>
+    </ui:AppBarRepeatButton>
+    <ui:AppBarRepeatButton Click="ZoomOut_Click" Label="Zoom out">
+        <ui:AppBarRepeatButton.Icon>
+            <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.ZoomOut}" />
+        </ui:AppBarRepeatButton.Icon>
+    </ui:AppBarRepeatButton>
+</ui:CommandBar>
+```
+
+## Remarks
+
+### There's no WinUI equivalent
+
+Unlike [AppBarButton](./appbar-button), [AppBarToggleButton](./appbar-toggle-button), and [AppBarSeparator](./appbar-separator), AppBarRepeatButton isn't a port of a WinUI type, WinUI's `CommandBar` doesn't have a repeat-button command. This library adds it because WPF's `RepeatButton` already exists natively and repeat-while-held is a common toolbar need, so if you're cross-referencing against WinUI's docs, you won't find a matching page there.
+
+### It's still an AppBar element
+
+AppBarRepeatButton implements the same `ICommandBarElement` interface as the other AppBar controls, so it gets the same **IsCompact**, **LabelPosition**, and overflow handling when it's a [CommandBar](./command-bar) command. See [AppBarButton](./appbar-button)'s remarks on those, everything there applies here too.
+
+### Command vs. Click for repeating actions
+
+If you bind **Command** instead of handling **Click**, that command's `Execute` is what runs repeatedly, make sure it's cheap enough to call many times a second, or debounce/throttle the actual work it does.
+
+## See also
+
+### Microsoft Learn
+
+- [RepeatButton Class (WPF)](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.primitives.repeatbutton)
+
+- [Command bar - Windows apps](https://learn.microsoft.com/en-us/windows/apps/design/controls/command-bar)
+
+### Related controls
+
+- [AppBarButton](./appbar-button)
+
+- [AppBarToggleButton](./appbar-toggle-button)
+
+- [AppBarSeparator](./appbar-separator)
+
+- [CommandBar](./command-bar)

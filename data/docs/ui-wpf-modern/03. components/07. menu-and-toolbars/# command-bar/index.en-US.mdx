@@ -4,37 +4,136 @@ description: "A toolbar for displaying application-specific commands that handle
 
 # CommandBar
 
-We're still working on this, coming soon!
+Use a CommandBar to give users quick access to the most common actions in your app. A CommandBar automatically lays out its commands, with **PrimaryCommands** shown directly on the bar and **SecondaryCommands** collapsed into an overflow menu, and moves primary commands into overflow on its own as the available width shrinks.
 
-The CommandBar simplifies the creation of basic app bars by providing:
-- Automatic layout of commands, with primary commands on the right and secondary commands on the left.
-- Automatic resizing of app bar commands when the app size changes.\nWhen you need an app bar that contains only AppBarButton,AppBarToggleButton, and AppBarSeparator controls, use a CommandBar. 
+- **Class**: [iNKORE.UI.WPF.Modern.Controls](..)[.CommandBar](.)
 
-If you need more complex content, such as images, progress bars, or text blocks, use an AppBar control.
+- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [Control](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.control) → [CommandBar](.)
 
-{/* {
-    "UniqueId": "CommandBar",
-    "Title": "CommandBar",
-    "Subtitle": "A toolbar for displaying application-specific commands that handles layout and resizing of its contents.",
-    "ImagePath": "ms-appx:///Assets/ControlImages/CommandBar.png",
-    "ImageIconPath": "ms-appx:///Assets/ControlIcons/CommandBarIcon.png",
-    "Description": "The CommandBar simplifies the creation of basic app bars by providing:\n- Automatic layout of commands, with primary commands on the right and secondary commands on the left.\n- Automatic resizing of app bar commands when the app size changes.\nWhen you need an app bar that contains only AppBarButton,AppBarToggleButton , and AppBarSeparator controls, use a CommandBar. If you need more complex content, such as images, progress bars, or text blocks, use an AppBar control.",
-    "Content": "<p>The bottom app bar on this page is a <b>CommandBar</b> control.</p><p>Add secondary commands and then resize the app to see how the <b>CommandBar</b> automatically adapts to different widths.</p><p>This <b>CommandBar</b> element is in the ItemPage so it can be shared across all control pages in the app. Look at the <i>ItemPage.xaml</i> file in Visual Studio to see the full code for this page.</p>",
-    "IsNew": false,
-    "IsUpdated": false,
-    "Docs": [
-    {
-        "Title": "CommandBar - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.commandbar"
-    },
-    {
-        "Title": "Guidelines",
-        "Uri": "https://docs.microsoft.com/windows/apps/design/controls/command-bar"
-    }
-    ],
-    "RelatedControls": [
-    "AppBarButton",
-    "AppBarToggleButton",
-    "AppBarSeparator"
-    ]
-}, */}
+A CommandBar is built almost entirely out of [AppBarButton](./appbar-button), [AppBarToggleButton](./appbar-toggle-button), and [AppBarSeparator](./appbar-separator) elements, this is what lets it automatically resize and reflow its content.
+
+## Examples
+
+### A basic CommandBar
+
+Add elements to **PrimaryCommands** for the actions you always want visible, and to **SecondaryCommands** for less common actions that can live in the overflow menu. **DefaultLabelPosition** controls where each primary command's label is drawn relative to its icon.
+
+```xml
+<ui:CommandBar DefaultLabelPosition="Right" IsOpen="False">
+    <ui:AppBarButton x:Name="AddButton" Click="OnElementClicked" Label="Add">
+        <ui:AppBarButton.Icon>
+            <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Add}" />
+        </ui:AppBarButton.Icon>
+    </ui:AppBarButton>
+    <ui:AppBarButton x:Name="EditButton" Click="OnElementClicked" Label="Edit">
+        <ui:AppBarButton.Icon>
+            <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Edit}" />
+        </ui:AppBarButton.Icon>
+    </ui:AppBarButton>
+    <ui:AppBarButton x:Name="ShareButton" Click="OnElementClicked" Label="Share">
+        <ui:AppBarButton.Icon>
+            <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Share}" />
+        </ui:AppBarButton.Icon>
+    </ui:AppBarButton>
+
+    <ui:CommandBar.SecondaryCommands>
+        <ui:AppBarButton x:Name="SettingsButton" Click="OnElementClicked" Label="Settings">
+            <ui:AppBarButton.Icon>
+                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Settings}" />
+            </ui:AppBarButton.Icon>
+        </ui:AppBarButton>
+    </ui:CommandBar.SecondaryCommands>
+</ui:CommandBar>
+```
+
+```csharp
+private void OnElementClicked(object sender, RoutedEventArgs e)
+{
+    var button = (AppBarButton)sender;
+    SelectedOptionText.Text = "You clicked: " + button.Label;
+}
+```
+
+### Opening and closing the overflow menu
+
+**IsOpen** controls whether the secondary-commands overflow menu is expanded, and is two-way bindable, so you can drive it from a toggle in your own UI as well as from user clicks:
+
+```csharp
+private void OpenButton_Click(object sender, RoutedEventArgs e) => PrimaryCommandBar.IsOpen = true;
+
+private void CloseButton_Click(object sender, RoutedEventArgs e) => PrimaryCommandBar.IsOpen = false;
+```
+
+### Adding commands at runtime
+
+**PrimaryCommands** and **SecondaryCommands** are `ObservableCollection<ICommandBarElement>`, so you can build a CommandBar entirely in code, or add to one that's already on screen:
+
+```csharp
+var newButton = new AppBarButton
+{
+    Icon = new FontIcon(SegoeFluentIcons.Delete),
+    Label = "Delete"
+};
+newButton.AddKeyboardAccelerator(Key.Delete);
+
+PrimaryCommandBar.SecondaryCommands.Add(newButton);
+PrimaryCommandBar.SecondaryCommands.Add(new AppBarSeparator());
+```
+
+## Remarks
+
+### Content beyond commands
+
+WinUI's older docs point people toward a separate `AppBar` control when a command bar needs more than buttons, toggles, and separators, images, progress bars, or arbitrary text. This library doesn't include that separate `AppBar` control. Instead, use CommandBar's own **Content** and **ContentTemplate** properties: whatever you set there is rendered as the bar's header, before the primary commands, so you can put arbitrary content directly on the bar without a different control:
+
+```xml
+<ui:CommandBar DefaultLabelPosition="Right">
+    <ui:CommandBar.Content>
+        <TextBlock Text="My Document.docx" VerticalAlignment="Center" />
+    </ui:CommandBar.Content>
+    <!-- PrimaryCommands / SecondaryCommands as usual -->
+</ui:CommandBar>
+```
+
+### Controlling overflow behavior
+
+- **IsDynamicOverflowEnabled** (default `True`) lets primary commands move into overflow automatically when the bar runs out of room. Set it to `False` if you'd rather primary commands stay put and just get clipped.
+
+- **OverflowButtonVisibility** controls whether the "more" (`...`) button is shown `Auto`matically only when there's something to overflow, always `Visible`, or always `Collapsed`.
+
+- Setting `ToolBar.OverflowMode` (inherited by every `AppBarButton`/`AppBarToggleButton`/`AppBarSeparator`) to `Always` is how an item ends up in **SecondaryCommands** in the first place; you normally don't need to set it directly since placing an element in `PrimaryCommands` or `SecondaryCommands` does it for you.
+
+### Keyboard accelerators
+
+CommandBar elements support keyboard accelerators through the `AddKeyboardAccelerator` extension method, letting users trigger a command without opening the bar at all:
+
+```csharp
+AddButton.AddKeyboardAccelerator(Key.A, ModifierKeys.Control);
+DeleteButton.AddKeyboardAccelerator(Key.Delete);
+```
+
+### Opened and Closed events
+
+**Opened** and **Closed** fire when the overflow menu itself opens or closes, not when the whole CommandBar becomes visible. Use them if you need to react specifically to the overflow flyout, for example to load its contents lazily.
+
+## See also
+
+### Microsoft Learn
+
+- [CommandBar Class (WinRT)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.commandbar)
+
+- [Command bar - Windows apps](https://learn.microsoft.com/en-us/windows/apps/design/controls/command-bar)
+
+### Related controls
+
+- [AppBarButton](./appbar-button)
+
+- [AppBarToggleButton](./appbar-toggle-button)
+
+- [AppBarRepeatButton](./appbar-repeat-button)
+
+- [AppBarSeparator](./appbar-separator)
+
+- [CommandBarFlyout](./command-bar-flyout)
+
+- [MenuBar](./menu-bar)

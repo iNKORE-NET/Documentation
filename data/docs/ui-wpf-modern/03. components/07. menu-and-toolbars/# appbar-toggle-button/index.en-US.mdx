@@ -4,47 +4,88 @@ description: "A button that can be on, off, or indeterminate like a CheckBox, an
 
 # AppBarToggleButton
 
-We're still working on this, coming soon!
+AppBarToggleButton looks like an [AppBarButton](./appbar-button), but behaves like a `CheckBox`: it has an on/off (checked/unchecked) state you read through **IsChecked**, and can be indeterminate if **IsThreeState** is `True`. Use it in a [CommandBar](./command-bar) for commands that represent a toggled state, such as "Bold" or "Show grid", rather than a one-shot action.
 
-{/* {
-    "UniqueId": "AppBarToggleButton",
-    "Title": "AppBarToggleButton",
-    "Subtitle": "A button that can be on, off, or indeterminate like a CheckBox, and is styled for use in an app bar or other specialized UI.",
-    "ImagePath": "ms-appx:///Assets/ControlImages/AppBarToggleButton.png",
-    "ImageIconPath": "ms-appx:///Assets/ControlIcons/AppBarToggleButtonIcon.png",
-    "Description": "An AppBarToggleButton looks like an AppBarButton, but works like a CheckBox. It typically has two states, checked (on) or unchecked (off), but can be indeterminate if the IsThreeState property is true. You can determine it's state by checking the IsChecked property.",
-    "Content": "<p>You can open the app bar and toggle the IsCompact button to see how the app bar buttons on this page change.</p><p>Look at the <i>AppBarToggleButtonPage.xaml</i> file in Visual Studio to see the full code for this page.</p>",
-    "IsNew": false,
-    "IsUpdated": false,
-    "Docs": [
-    {
-        "Title": "AppBarToggleButton - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.appbartogglebutton"
-    },
-    {
-        "Title": "SymbolIcon - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.symbolicon"
-    },
-    {
-        "Title": "FontIcon - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.fonticon"
-    },
-    {
-        "Title": "BitmapIcon - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.bitmapicon"
-    },
-    {
-        "Title": "PathIcon - API",
-        "Uri": "https://docs.microsoft.com/windows/winui/api/microsoft.ui.xaml.controls.pathicon"
-    },
-    {
-        "Title": "Guidelines",
-        "Uri": "https://docs.microsoft.com/windows/apps/design/controls/command-bar"
-    }
-    ],
-    "RelatedControls": [
-    "AppBarButton",
-    "AppBarSeparator",
-    "CommandBar"
-    ]
-}, */}
+- **Class**: [iNKORE.UI.WPF.Modern.Controls](..)[.AppBarToggleButton](.)
+
+- **Inheritance**: [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → (...) → [ButtonBase](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.primitives.buttonbase) → [ToggleButton](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.primitives.togglebutton) → [AppBarToggleButton](.)
+
+## Examples
+
+### A basic AppBarToggleButton
+
+Like AppBarButton, set **Label** and **Icon** instead of `Content`:
+
+```xml
+<ui:AppBarToggleButton Label="Home">
+    <ui:AppBarToggleButton.Icon>
+        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Home}" />
+    </ui:AppBarToggleButton.Icon>
+</ui:AppBarToggleButton>
+```
+
+Read the state the same way you would for a `ToggleButton` or `CheckBox`, through **IsChecked**:
+
+```csharp
+private void AppBarToggleButton_Click(object sender, RoutedEventArgs e)
+{
+    var button = (AppBarToggleButton)sender;
+    Control3Output.Text = button.IsChecked == true ? "On" : "Off";
+}
+```
+
+### A three-state toggle
+
+Set **IsThreeState** to `True` to allow an indeterminate (`null`) state in addition to on/off, exactly like `CheckBox`:
+
+```xml
+<ui:AppBarToggleButton
+    IsThreeState="True"
+    Label="Formatting">
+    <ui:AppBarToggleButton.Icon>
+        <ui:PathIcon Data="F1 M 20,20L 24,10L 24,24L 5,24" />
+    </ui:AppBarToggleButton.Icon>
+</ui:AppBarToggleButton>
+```
+
+### In a CommandBar
+
+AppBarToggleButton is most commonly used as a [CommandBar](./command-bar) command, and follows the bar's overflow and label rules the same way AppBarButton does:
+
+```xml
+<ui:CommandBar>
+    <ui:AppBarToggleButton Label="Bold" IsChecked="{Binding IsBold, Mode=TwoWay}">
+        <ui:AppBarToggleButton.Icon>
+            <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Bold}" />
+        </ui:AppBarToggleButton.Icon>
+    </ui:AppBarToggleButton>
+</ui:CommandBar>
+```
+
+## Remarks
+
+### AppBarToggleButton vs. RadioMenuItem
+
+AppBarToggleButton is an independent on/off switch, checking one doesn't affect any other button. If you need mutually exclusive options instead (only one can be checked at a time), that's a grouping concern that this control doesn't provide, look at [RadioMenuItem](./menu-flyout) inside a [MenuFlyout](./menu-flyout) or [MenuBar](./menu-bar) instead.
+
+### IsCompact and label position
+
+Just like [AppBarButton](./appbar-button), **IsCompact** collapses the label down to an icon-only button, and **LabelPosition** overrides the owning [CommandBar](./command-bar)'s **DefaultLabelPosition** for this one button.
+
+## See also
+
+### Microsoft Learn
+
+- [AppBarToggleButton Class (WinRT)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.appbartogglebutton)
+
+- [Command bar - Windows apps](https://learn.microsoft.com/en-us/windows/apps/design/controls/command-bar)
+
+### Related controls
+
+- [AppBarButton](./appbar-button)
+
+- [AppBarRepeatButton](./appbar-repeat-button)
+
+- [AppBarSeparator](./appbar-separator)
+
+- [CommandBar](./command-bar)
