@@ -1,0 +1,174 @@
+---
+description: Provides attached properties for adding a header, description, placeholder text, corner radius, and visual state to controls that don't natively support them.
+---
+
+# ControlHelper Class
+
+Provides attached properties for adding a header, description, placeholder text, corner radius, and visual state to controls that don't natively support them.
+
+## Definition
+
+- Namespace: [iNKORE.UI.WPF.Modern.Controls.Helpers](.)
+- Assembly: iNKORE.UI.WPF.Modern.dll
+
+```csharp
+public static class ControlHelper {...}
+```
+
+Inheritance: No inheritance for static classes.
+
+## Dependency Properties
+
+### CornerRadius
+
+Gets or sets the radius for the corners of the control's border. Several controls in this library redeclare this as their own `CornerRadius` property (via `AddOwner`), so you'll often set it directly rather than through the attached-property syntax, check the control's own documentation.
+
+- Property: Attached
+
+- Type: `CornerRadius`
+
+- Default value: `default(CornerRadius)` (all corners `0`)
+
+### Header
+
+Gets or sets the content for the control's header, shown above the control. This is how controls like `TextBox` and `PasswordBox`, which have no native header concept in WPF, get the same `Header` you'd set on a `ComboBox` or [NumberBox](%BASE_NAME%/components/text/number-box).
+
+Setting this alone has no effect unless the target control's template actually reads it, see [Adding a Header to a Custom Control](%BASE_NAME%/tutorials/adding-a-header-to-a-custom-control) for how to wire that up.
+
+- Property: Attached
+
+- Type: `object`
+
+- Default value: `null`
+
+### HeaderTemplate
+
+Gets or sets the `DataTemplate` used to display the content of the control's header, for when `Header` is more than plain text.
+
+- Property: Attached
+
+- Type: `DataTemplate`
+
+- Default value: `null`
+
+### HeaderVisibility
+
+Reports whether the header should currently be shown. This is computed for you, it's `Visible` when `HeaderTemplate` is set, or when `Header` is set to a non-`null`, non-empty-string value; otherwise it's `Collapsed`. You don't need to write your own visibility logic for the header, a control template just needs to bind its header presenter's `Visibility` to this property.
+
+- Property: Attached | Read-only
+
+- Type: `Visibility`
+
+- Default value: `Collapsed`
+
+### PlaceholderText
+
+Gets or sets the text that's displayed in the control until the user (or some other operation) sets a value, the classic "hint text" behavior. Like `Header`, this exists because WPF's native `TextBox` and `PasswordBox` don't have a built-in placeholder concept.
+
+- Property: Attached
+
+- Type: `string`
+
+- Default value: `""`
+
+### PlaceholderTextVisibility
+
+Reports whether the placeholder should currently be shown, computed the same way as `HeaderVisibility`: `Visible` when `PlaceholderText` is non-empty, otherwise `Collapsed`.
+
+- Property: Attached | Read-only
+
+- Type: `Visibility`
+
+- Default value: `Collapsed`
+
+### PlaceholderForeground
+
+Gets or sets the brush used to color the placeholder text.
+
+- Property: Attached
+
+- Type: `Brush`
+
+- Default value: `null`
+
+### Description
+
+Gets or sets content shown below the control, meant to give the user guidance about the expected input, the same role as `HelperText` in some other frameworks.
+
+- Property: Attached
+
+- Type: `object`
+
+- Default value: `null`
+
+### DescriptionVisibility
+
+Reports whether the description should currently be shown, `Visible` when `Description` is a non-`null`, non-empty-string value, otherwise `Collapsed`.
+
+- Property: Attached | Read-only
+
+- Type: `Visibility`
+
+- Default value: `Collapsed`
+
+### VisualState
+
+Gets or sets the name of a visual state to force the control into. Setting this calls `VisualStateManager.GoToElementState` for you, deferring until the control is loaded if it isn't yet. This is mostly used internally and in control templates to react to a change on another element (for example, driving a pressed/hover visual state from a `Trigger`), rather than something you'd typically set from application code.
+
+- Property: Attached
+
+- Type: `string`
+
+- Default value: `null`
+
+## Fields
+
+### (Dependency Properties)
+
+The dependency properties listed above each have one DependencyProperty field.
+
+## Methods
+
+### (Dependency Properties)
+
+The attached non-read-only dependency properties listed above each have a **Get** and **Set** method.
+
+The attached read-only dependency properties (`HeaderVisibility`, `PlaceholderTextVisibility`, `DescriptionVisibility`) each have only a **Get** method, they're computed automatically and can't be set directly.
+
+## Remarks
+
+### Which controls use this
+
+`Header`, `Description`, and `PlaceholderText` are wired up in the default templates of several controls in this library, including `TextBox`, `PasswordBox`, `RichTextBox`, `ComboBox`, `DatePicker`, `Slider`, [AutoSuggestBox](%BASE_NAME%/components/text/autosuggest-box), and [NumberBox](%BASE_NAME%/components/text/number-box). Some of those controls (like NumberBox and AutoSuggestBox) redeclare `Header` as their own CLR property via `AddOwner`, so you set it as a normal property (`Header="..."`) rather than the attached-property syntax (`ui:ControlHelper.Header="..."`), even though it's backed by the same dependency property underneath. Either syntax sets the same value.
+
+### Adding a header to your own control
+
+Setting `ui:ControlHelper.Header` on a control does nothing by itself, it's just a value sitting on a dependency property. For it to actually render, the control's `ControlTemplate` needs to read it, `Header`/`HeaderTemplate`/`HeaderVisibility` aren't wired up automatically for a control you write yourself.
+
+For the full walkthrough, including the exact template pattern this library's own `TextBox` uses, and how to expose `Header` as your control's own first-class property instead of the attached-property syntax, see the [Adding a Header to a Custom Control](%BASE_NAME%/tutorials/adding-a-header-to-a-custom-control) tutorial. The same steps apply to `Description` and `PlaceholderText` as well, just swap in the matching property names.
+
+## See also
+
+### Related articles
+
+- [Tutorials / Adding a Header to a Custom Control](%BASE_NAME%/tutorials/adding-a-header-to-a-custom-control)
+
+- [Components / TextBox](%BASE_NAME%/components/text/text-box)
+
+- [Components / NumberBox](%BASE_NAME%/components/text/number-box)
+
+- [Components / AutoSuggestBox](%BASE_NAME%/components/text/autosuggest-box)
+
+- [Components / PasswordBox](%BASE_NAME%/components/text/password-box)
+
+- [Components / RichTextBox](%BASE_NAME%/components/text/richtext-box)
+
+- [Components / ComboBox](%BASE_NAME%/components/basic-input/combo-box)
+
+- [Components / Slider](%BASE_NAME%/components/basic-input/slider)
+
+- [Components / DatePicker](%BASE_NAME%/components/date-and-time/date-picker)
+
+### Source code
+
+- [Github | ControlHelper.cs](https://github.com/iNKORE-NET/UI.WPF.Modern/blob/main/source/iNKORE.UI.WPF.Modern/Controls/Helpers/ControlHelper.cs)
