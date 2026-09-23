@@ -1,0 +1,108 @@
+---
+description: "Learn how to wire up Header, Description, and PlaceholderText support in your own control's template, using ControlHelper."
+---
+
+# Adding a Header to a Custom Control
+
+This library's [ControlHelper](%BASE_NAME%/definitions/controls/helpers/control-helper) class provides `Header`, `Description`, and `PlaceholderText` as attached properties, so controls like `TextBox` and `PasswordBox`, which have no such concept natively in WPF, can still have one. But setting `ui:ControlHelper.Header` on a control does nothing by itself, it's just a value sitting on a dependency property. This tutorial walks through what actually makes it appear, using the real pattern this library's own `TextBox` template uses, so you can add the same support to your own custom controls.
+
+## Step 1: Reserve space for the header in your template
+
+A header needs somewhere to live. In your control's `ControlTemplate`, add a row (or equivalent) above the main content for it to occupy when it's visible:
+
+```xml
+<Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <!-- Header row -->
+        <RowDefinition Height="*" />
+        <!-- Main content row -->
+    </Grid.RowDefinitions>
+
+    <!-- Header goes in row 0, main content in row 1 -->
+</Grid>
+```
+
+## Step 2: Add a ContentPresenter bound to Header and HeaderTemplate
+
+Add a `ContentPresenter` in that row, and template-bind its `Content` and `ContentTemplate` to the attached properties:
+
+```xml
+<ContentPresenter
+    Grid.Row="0"
+    Content="{TemplateBinding ui:ControlHelper.Header}"
+    ContentTemplate="{TemplateBinding ui:ControlHelper.HeaderTemplate}"
+    FontWeight="Normal" />
+```
+
+At this point, setting `ui:ControlHelper.Header="Some label"` on an instance of your control will make it show up, but there will still be an empty row taking up space when no header is set.
+
+## Step 3: Bind Visibility to HeaderVisibility
+
+`HeaderVisibility` is computed for you: `Visible` when `HeaderTemplate` is set, or `Header` is a non-`null`, non-empty-string value; `Collapsed` otherwise. Template-bind the presenter's `Visibility` to it, and the empty row collapses automatically when there's no header, no visibility logic of your own required:
+
+```xml
+<ContentPresenter
+    Grid.Row="0"
+    Content="{TemplateBinding ui:ControlHelper.Header}"
+    ContentTemplate="{TemplateBinding ui:ControlHelper.HeaderTemplate}"
+    Visibility="{TemplateBinding ui:ControlHelper.HeaderVisibility}"
+    FontWeight="Normal" />
+```
+
+That's the whole recipe, here's the same shape as it actually appears in this library's `TextBox` template:
+
+```xml title="TextBox.xaml (excerpt)"
+<Grid SnapsToDevicePixels="True">
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <ContentPresenter
+        x:Name="HeaderContentPresenter"
+        Grid.Row="0"
+        Content="{TemplateBinding ui:ControlHelper.Header}"
+        ContentTemplate="{TemplateBinding ui:ControlHelper.HeaderTemplate}"
+        Visibility="{TemplateBinding ui:ControlHelper.HeaderVisibility}"
+        FontWeight="Normal" />
+
+    <!-- The TextBox's own content host goes in row 1 -->
+</Grid>
+```
+
+You don't need to declare your own `Header` dependency property, or write code to show or hide it, `ControlHelper` already does both.
+
+## Step 4 (optional): Expose Header as your control's own property
+
+Right now, users of your control set the header with the attached-property syntax: `ui:ControlHelper.Header="..."`. If you'd rather they just write `Header="..."`, the way you would on a `ComboBox` or [NumberBox](%BASE_NAME%/components/text/number-box), redeclare the property on your control class with `AddOwner`, exactly like NumberBox does:
+
+```csharp
+public static readonly DependencyProperty HeaderProperty =
+    ControlHelper.HeaderProperty.AddOwner(typeof(MyControl));
+
+public object Header
+{
+    get => GetValue(HeaderProperty);
+    set => SetValue(HeaderProperty, value);
+}
+```
+
+`AddOwner` only changes how callers set the value, the template binding from Step 2 and 3 stays exactly the same either way, since it's still the same underlying dependency property.
+
+## Remarks
+
+### Description and PlaceholderText follow the same pattern
+
+Everything above applies identically to `Description`/`DescriptionVisibility` and `PlaceholderText`/`PlaceholderTextVisibility`, just swap the property names. For `PlaceholderText`, you'll also typically bind `PlaceholderForeground` if you want its color to be themeable.
+
+## See also
+
+### Related articles
+
+- [Definitions / ControlHelper Class](%BASE_NAME%/definitions/controls/helpers/control-helper)
+
+- [Components / TextBox](%BASE_NAME%/components/text/text-box)
+
+- [Components / NumberBox](%BASE_NAME%/components/text/number-box)

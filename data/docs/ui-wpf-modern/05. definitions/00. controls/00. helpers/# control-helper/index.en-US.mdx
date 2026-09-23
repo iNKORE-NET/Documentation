@@ -33,7 +33,7 @@ Gets or sets the radius for the corners of the control's border. Several control
 
 Gets or sets the content for the control's header, shown above the control. This is how controls like `TextBox` and `PasswordBox`, which have no native header concept in WPF, get the same `Header` you'd set on a `ComboBox` or [NumberBox](%BASE_NAME%/components/text/number-box).
 
-Setting this alone has no effect unless the target control's template actually reads it, see [Adding a header to your own control](#adding-a-header-to-your-own-control) below.
+Setting this alone has no effect unless the target control's template actually reads it, see [Adding a Header to a Custom Control](%BASE_NAME%/tutorials/adding-a-header-to-a-custom-control) for how to wire that up.
 
 - Property: Attached
 
@@ -143,60 +143,15 @@ The attached read-only dependency properties (`HeaderVisibility`, `PlaceholderTe
 
 ### Adding a header to your own control
 
-Setting `ui:ControlHelper.Header` on a control does nothing by itself, it's just a value sitting on a dependency property. For it to actually render, the control's `ControlTemplate` needs to read it. If you're building a custom control (or restyling one that doesn't already support it) and want it to support a header the same way this library's controls do, add a `ContentPresenter` to the template, bound to `Header`/`HeaderTemplate`/`HeaderVisibility`, positioned above your main content.
+Setting `ui:ControlHelper.Header` on a control does nothing by itself, it's just a value sitting on a dependency property. For it to actually render, the control's `ControlTemplate` needs to read it, `Header`/`HeaderTemplate`/`HeaderVisibility` aren't wired up automatically for a control you write yourself.
 
-Here's the real pattern this library uses in its own `TextBox` template:
-
-```xml
-<Grid>
-    <Grid.RowDefinitions>
-        <RowDefinition Height="Auto" />
-        <!-- Header row -->
-        <RowDefinition Height="*" />
-        <!-- Main content row -->
-    </Grid.RowDefinitions>
-
-    <ContentPresenter
-        Grid.Row="0"
-        Content="{TemplateBinding ui:ControlHelper.Header}"
-        ContentTemplate="{TemplateBinding ui:ControlHelper.HeaderTemplate}"
-        Visibility="{TemplateBinding ui:ControlHelper.HeaderVisibility}"
-        FontWeight="Normal" />
-
-    <!-- Your control's main content goes in row 1 -->
-</Grid>
-```
-
-The steps, in short:
-
-1. Give your control a template with a dedicated row (or equivalent) above the main content, for the header to occupy when it's visible.
-
-2. Add a `ContentPresenter` there, template-binding `Content` to `ui:ControlHelper.Header` and `ContentTemplate` to `ui:ControlHelper.HeaderTemplate`.
-
-3. Template-bind that presenter's `Visibility` to `ui:ControlHelper.HeaderVisibility`, this is what makes the header automatically collapse when nothing's set, instead of leaving an empty gap.
-
-4. That's it, you don't need to register your own `Header` dependency property, or handle showing/hiding it yourself. Users of your control can now set `ui:ControlHelper.Header="..."` and it will show up.
-
-If you'd rather your control expose `Header` as its own first-class property (so users write `Header="..."` instead of `ui:ControlHelper.Header="..."`), redeclare it with `AddOwner`, the same way [NumberBox](%BASE_NAME%/components/text/number-box) does:
-
-```csharp
-public static readonly DependencyProperty HeaderProperty =
-    ControlHelper.HeaderProperty.AddOwner(typeof(MyControl));
-
-public object Header
-{
-    get => GetValue(HeaderProperty);
-    set => SetValue(HeaderProperty, value);
-}
-```
-
-The template binding stays exactly the same either way, `AddOwner` only changes how callers set the value, not how the template reads it.
-
-**Description** and **PlaceholderText** follow the identical pattern, just swap in `Description`/`DescriptionVisibility` or `PlaceholderText`/`PlaceholderTextVisibility` (plus `PlaceholderForeground` if you want it themeable).
+For the full walkthrough, including the exact template pattern this library's own `TextBox` uses, and how to expose `Header` as your control's own first-class property instead of the attached-property syntax, see the [Adding a Header to a Custom Control](%BASE_NAME%/tutorials/adding-a-header-to-a-custom-control) tutorial. The same steps apply to `Description` and `PlaceholderText` as well, just swap in the matching property names.
 
 ## See also
 
 ### Related articles
+
+- [Tutorials / Adding a Header to a Custom Control](%BASE_NAME%/tutorials/adding-a-header-to-a-custom-control)
 
 - [Components / TextBox](%BASE_NAME%/components/text/text-box)
 
